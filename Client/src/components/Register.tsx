@@ -1,11 +1,7 @@
 import { useRef, useState,useContext } from "react";
-import { NotificationContext } from "../App";
+import { NotificationContext,PageChangeContext } from "../App";
 
-type RegisterProps = {
-  onBack?: () => void;
-};
-
-const Register = ({ onBack }: RegisterProps) => {
+const Register = () => {
   const [User, setUser] = useState('');
   const [Email, setEmail] = useState('');
   const [Password, setPassword] = useState('');
@@ -17,6 +13,7 @@ const Register = ({ onBack }: RegisterProps) => {
   const PasswordRef = useRef<HTMLInputElement>(null);
   const SubmitbtnRef = useRef<HTMLButtonElement>(null);
   const ShowNotification = useContext(NotificationContext);
+  const ChangePage = useContext(PageChangeContext);
 
   const handleUserExists = async (): Promise<boolean> => {
     // Handle user exists logic here
@@ -78,7 +75,7 @@ const Register = ({ onBack }: RegisterProps) => {
     }
   };
 
-  const handleRegister = async (): Promise<boolean> => {
+  const handleRegister = async (): Promise<void> => {
     // Handle user exists logic here
     console.log('Data before registration:', User, Email, Password);
     try {
@@ -94,18 +91,16 @@ const Register = ({ onBack }: RegisterProps) => {
         console.log('Registration successful:', data);
         //alert('Registration successful!'); // Display success message
         ShowNotification({ show: true, message: "Registration successful!", type: "success" }); // Show notification for successful registration
-        return true; // Registration successful
+        ChangePage("login"); // Navigate to login page after successful registration
       }
       else {
         console.error('Registration failed:', data);
-        //ShowNotification({ show: true, message: "Registration failed!", type: "error" }); // Show notification for registration failure
-        return false; // Registration failed
+        ShowNotification({ show: true, message: "Registration failed!", type: "error" }); // Show notification for registration failure
       }
     }
     catch (error) {
       console.error('Registration failed:', error);
-      //ShowNotification({ show: true, message: "Error occurred while registering.", type: "error" }); // Show notification for error
-      return false;
+      ShowNotification({ show: true, message: "Error occurred while registering.", type: "error" }); // Show notification for error
     }
   };
 
@@ -243,7 +238,7 @@ const Register = ({ onBack }: RegisterProps) => {
 
         <div className="mt-6 text-center">
           <button
-            onClick={onBack}
+            onClick={()=>{ChangePage('login')}}
             className="text-blue-600 hover:text-blue-700 font-medium cursor-pointer"
           >
             Back to Login

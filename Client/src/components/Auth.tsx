@@ -1,23 +1,19 @@
-import { useState } from "react";
 import Login from "./Login";
 import ForgotPassword from "./ForgetPassword";
 import Register from "./Register";
 
-const Auth = () => {
-  const [Page, setPage] = useState("login"); // State to manage the current page (login or register)
-  
+interface AuthProps {
+  // Define any props if needed
+  page?: string; // Optional prop to set the initial page (login, register, forgotPassword)
+}
+
+const Auth = ({ page }: AuthProps) => {
+  //const [Page, setPage] = useState(page || "login"); // State to manage the current page (login or register)
+
   const PageLoad = () => {
-    if (Page === "login") return <Login onForgetPassword={() => {
-      setPage('forgotPassword');
-    }} onRegister={() => {
-      setPage('register');
-    }} />; // Render Login component if Page state is "login"
-    else if (Page === "register") return <Register onBack={() => {
-      setPage('login');
-    }} />;
-    else if (Page === "forgotPassword") return <ForgotPassword onBack={()=>{
-      setPage('login');
-    }} />; // Render ForgotPassword component if Page state is "forgotPassword"
+    if (page === "login") return <Login/>; // Render Login component if Page state is "login"
+    else if (page === "register") return <Register/>;
+    else if (page === "forgotPassword") return <ForgotPassword/>; // Render ForgotPassword component if Page state is "forgotPassword"
   }
 
   return (

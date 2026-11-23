@@ -1,18 +1,14 @@
 import { useRef, useState,useContext } from 'react'
-import { NotificationContext } from '../App';
+import { NotificationContext,PageChangeContext } from '../App';
 
-interface LoginProps {
-  onForgetPassword: () => void;
-  onRegister: () => void;
-}
-
-const Login = ({ onForgetPassword, onRegister }: LoginProps) => {
+const Login = () => {
     const [Email, setEmail] = useState('');
     const [Password, setPassword] = useState('');
     const [User, setUser] = useState('');
     const [IsEmailInvalid, setIsEmailInvalid] = useState(false);
     const passwordInputRef = useRef<HTMLInputElement | null>(null);
     const ShowNotification = useContext(NotificationContext);
+    const ChangePage = useContext(PageChangeContext);
 
     const handleLoginSubmit = async () => {
         // Handle login logic here
@@ -156,10 +152,10 @@ const Login = ({ onForgetPassword, onRegister }: LoginProps) => {
                         className="font-medium text-blue-600 hover:text-blue-700 cursor-pointer"
                         onClick={()=>{
                             if(IsEmailInvalid || Email === ''){
-
+                                ShowNotification({ show: true, message: "Please enter a valid email before proceeding to forgot password.", type: "error" });
                             }
                             else{
-                                onForgetPassword();
+                                ChangePage('forgotPassword');
                             }
                         }}
                     >
@@ -192,7 +188,7 @@ const Login = ({ onForgetPassword, onRegister }: LoginProps) => {
 
                 <button
                   type="button"
-                  onClick={onRegister}
+                  onClick={()=>{ ChangePage('register'); }}
                   className="ml-2 text-sm font-semibold text-blue-600 hover:text-blue-700 cursor-pointer"
                 >
                   Sign Up
