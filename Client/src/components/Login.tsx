@@ -30,6 +30,7 @@ const Login = () => {
             console.log('Login response:', response);
             //alert('Login successful!'); // Display success message
             ShowNotification({ show: true, message: "Login successful!", type: "success" }); // Show notification for login success
+            ChangePage("Sidebar"); // Navigate to dashboard page on successful login
         }
         catch (error) {
             console.error('Login failed:', error);

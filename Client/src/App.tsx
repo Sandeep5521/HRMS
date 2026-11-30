@@ -1,6 +1,7 @@
 import { useState,createContext } from "react";
 import Auth from "./components/Auth";
 import Notification from "./components/Notification";
+import Sidebar from "./components/Sidebar";
 
 const NotificationContext = createContext<(context: { show: boolean; message: string; type: NotificationType }) => void>(() => {});
 type NotificationType = "success" | "error" | "info" | "warning";
@@ -30,7 +31,7 @@ function App() {
     if (Page === "forgotPassword") return <Auth page="forgotPassword" />; // Render ForgotPassword component if Page state is "forgotPassword"
     // Default case if Page state doesn't match any known page
     console.warn('Unknown page state:', Page);
-    return <Auth page="forgotPassword" />; // Render ForgotPassword component if Page state is "forgotPassword"
+    return <Sidebar />; // Render Home component if Page state is unknown
   }
 
   return (
