@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { Menu, X, LayoutDashboard, Building2, Clock, Wallet, Users, Briefcase, Calendar, HelpCircleIcon } from "lucide-react";
+import { Menu, X, LayoutDashboard, Building2, Clock, Wallet, Users, Briefcase, Calendar, HelpCircleIcon, UserRound } from "lucide-react";
 
 const Sidebar = () => {
 
@@ -92,7 +92,7 @@ const Sidebar = () => {
                         onClick={() => setIsOpen(false)}
                         className="flex w-full items-center gap-3 rounded-lg bg-blue-50 px-4 py-3 text-left font-medium text-blue-600"
                     >
-                        <Users size={21} />
+                        <UserRound size={21} />
                         Employee
                     </button>
 
