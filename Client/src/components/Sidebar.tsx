@@ -150,7 +150,7 @@ const Sidebar = () => {
 
             </aside>
 
-            <Dashboard /> // it is the main content of the page, which will be displayed next to the sidebar on larger screens and below the header on mobile screens.
+            <Dashboard /> {/* it is the main content of the page, which will be displayed next to the sidebar on larger screens and below the header on mobile screens. */}
 
         </div>
     );
