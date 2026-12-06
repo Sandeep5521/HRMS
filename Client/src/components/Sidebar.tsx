@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { Menu, X, LayoutDashboard, Building2, Clock, Wallet, Users, Briefcase, Calendar, HelpCircleIcon, UserRound } from "lucide-react";
+import Dashboard from "./Dashboard";
 
 const Sidebar = () => {
 
@@ -149,31 +150,7 @@ const Sidebar = () => {
 
             </aside>
 
-            {/* Main Dashboard Content */}
-            <main className="min-h-screen p-5 lg:ml-64 lg:p-8">
-
-                <h1 className="text-2xl font-bold text-gray-800">
-                    Dashboard
-                </h1>
-
-                <p className="mt-2 text-gray-500">
-                    Welcome to HR Management System!
-                </p>
-
-                {/* Dashboard Card */}
-                <div className="mt-6 rounded-xl bg-white p-6 shadow-sm">
-
-                    <h2 className="text-lg font-semibold text-gray-800">
-                        Welcome to HRMS
-                    </h2>
-
-                    <p className="mt-2 text-sm text-gray-500">
-                        Manage your organization's HR activities from here.
-                    </p>
-
-                </div>
-
-            </main>
+            <Dashboard /> // it is the main content of the page, which will be displayed next to the sidebar on larger screens and below the header on mobile screens.
 
         </div>
     );
