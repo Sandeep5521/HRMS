@@ -3,10 +3,26 @@ import { useState } from "react";
 import { Menu, X, LayoutDashboard, Building2, Clock, Wallet, Users, Briefcase, Calendar, HelpCircleIcon, UserRound } from "lucide-react";
 import Dashboard from "./Dashboard";
 
-const Sidebar = () => {
+interface SidebarProps {
+  // Define any props you want to pass to the Sidebar component here
+  page?: string; // Example prop to indicate the current page
+}
+
+const Sidebar = ({ page }: SidebarProps) => {
 
     // State to open/close sidebar on mobile
     const [isOpen, setIsOpen] = useState(false);
+
+    const HandleSidebarPageLoad = () => {
+        console.log('Sidebar page change requested:', page);
+        // Here you can implement logic to change the page based on the button clicked in the sidebar
+        // For example, you might want to call a function passed down from a parent component
+        if( page === "dashboard") {
+            // Load dashboard page
+            return <Dashboard />;
+        }
+        return <></>;
+    }
 
     return (
         <div className="min-h-screen bg-gray-100">
@@ -150,7 +166,8 @@ const Sidebar = () => {
 
             </aside>
 
-            <Dashboard /> {/* it is the main content of the page, which will be displayed next to the sidebar on larger screens and below the header on mobile screens. */}
+            {/* Main Content */}
+            <HandleSidebarPageLoad /> {/* it is the main content of the page, which will be displayed next to the sidebar on larger screens and below the header on mobile screens. */}
 
         </div>
     );

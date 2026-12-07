@@ -29,9 +29,10 @@ function App() {
     if (Page === "login") return <Auth page="login" />; // Render Login component if Page state is "login"
     if (Page === "register") return <Auth page="register" />; // Render Register component if Page state is "register"
     if (Page === "forgotPassword") return <Auth page="forgotPassword" />; // Render ForgotPassword component if Page state is "forgotPassword"
+    if( Page === "dashboard") return <Sidebar page="dashboard" />; // Render Dashboard component if Page state is "dashboard"
     // Default case if Page state doesn't match any known page
     console.warn('Unknown page state:', Page);
-    return <Sidebar />; // Render Home component if Page state is unknown
+    return <></>; // Render Home component if Page state is unknown
   }
 
   return (
