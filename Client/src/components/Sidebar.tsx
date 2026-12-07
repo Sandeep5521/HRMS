@@ -1,23 +1,26 @@
 
-import { useState } from "react";
-import { Menu, X, LayoutDashboard, Building2, Clock, Wallet, Users, Briefcase, Calendar, HelpCircleIcon, UserRound } from "lucide-react";
+import { useState,useContext } from "react";
+import { Menu, X, LayoutDashboard, Building2, Clock, Wallet, Users, Briefcase, Calendar, HelpCircleIcon, UserRound, LogOut } from "lucide-react";
 import Dashboard from "./Dashboard";
+import {PageChangeContext,NotificationContext} from '../App';
 
 interface SidebarProps {
-  // Define any props you want to pass to the Sidebar component here
-  page?: string; // Example prop to indicate the current page
+    // Define any props you want to pass to the Sidebar component here
+    page?: string; // Example prop to indicate the current page
 }
 
 const Sidebar = ({ page }: SidebarProps) => {
 
     // State to open/close sidebar on mobile
     const [isOpen, setIsOpen] = useState(false);
+    const ChangePage = useContext(PageChangeContext);
+    const ShowNotification = useContext(NotificationContext);
 
     const HandleSidebarPageLoad = () => {
         console.log('Sidebar page change requested:', page);
         // Here you can implement logic to change the page based on the button clicked in the sidebar
         // For example, you might want to call a function passed down from a parent component
-        if( page === "dashboard") {
+        if (page === "dashboard") {
             // Load dashboard page
             return <Dashboard />;
         }
@@ -51,13 +54,12 @@ const Sidebar = ({ page }: SidebarProps) => {
             {/* Sidebar */}
             <aside
                 className={`
-          fixed left-0 top-0 z-50 h-screen w-64
-          bg-white shadow-lg transition-transform duration-300
-
-          ${isOpen ? "translate-x-0" : "-translate-x-full"}
-
-          lg:translate-x-0
-        `}
+        fixed left-0 top-0 z-50 h-screen w-64
+        bg-white shadow-lg transition-transform duration-300
+        flex flex-col overflow-hidden
+        ${isOpen ? "translate-x-0" : "-translate-x-full"}
+        lg:translate-x-0
+    `}
             >
 
                 {/* Sidebar Header */}
@@ -82,7 +84,7 @@ const Sidebar = ({ page }: SidebarProps) => {
                 </div>
 
                 {/* Sidebar Menu */}
-                <nav className="p-4">
+                <nav className="flex-1 overflow-y-auto p-4">
 
                     <p className="mb-3 px-3 text-xs font-semibold uppercase text-gray-400">
                         Main Menu
@@ -164,6 +166,31 @@ const Sidebar = ({ page }: SidebarProps) => {
 
                 </nav>
 
+                {/* Logout Section */}
+                <div className="group shrink-0 border-t bg-white p-4 cursor-pointer hover:bg-red-100 transition-colors duration-200">
+
+                    <button
+                        onClick={() => {
+                            setIsOpen(false);
+                            console.log("Logout clicked");
+                            // Your logout logic
+                            ShowNotification({ show: true, message: "Logged out successfully!", type: "success" }); // Show notification for logout
+                            ChangePage("login"); // Navigate to login page on logout
+                        }}
+                        className="
+            flex w-full items-center gap-3
+            rounded-lg px-4 py-3
+            font-medium text-red-600
+            transition-colors duration-200
+            group-hover:bg-red-100
+            group-hover:cursor-pointer
+        "
+                    >
+                        <LogOut size={21} />
+                        Logout
+                    </button>
+
+                </div>
             </aside>
 
             {/* Main Content */}

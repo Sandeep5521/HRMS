@@ -170,7 +170,7 @@ const Login = () => {
                     className="w-full rounded-lg bg-blue-600 px-4 py-3
                   font-semibold text-white shadow-md transition
                   hover:bg-blue-700 focus:outline-none
-                  focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                  focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 cursor-pointer"
                 >
                     Sign In
                 </button>
