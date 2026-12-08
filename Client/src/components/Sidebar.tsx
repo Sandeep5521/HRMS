@@ -3,6 +3,8 @@ import { useState,useContext } from "react";
 import { Menu, X, LayoutDashboard, Building2, Clock, Wallet, Users, Briefcase, Calendar, HelpCircleIcon, UserRound, LogOut } from "lucide-react";
 import Dashboard from "./Dashboard";
 import {PageChangeContext,NotificationContext} from '../App';
+import Employee from "./Employee";
+import PageNotFound from "./PageNotFound";
 
 interface SidebarProps {
     // Define any props you want to pass to the Sidebar component here
@@ -24,7 +26,11 @@ const Sidebar = ({ page }: SidebarProps) => {
             // Load dashboard page
             return <Dashboard />;
         }
-        return <></>;
+        else if (page === "employee") {
+            // Load employee page
+            return <Employee />;
+        }
+        return <PageNotFound />; // Load PageNotFound for any other page
     }
 
     return (
@@ -91,16 +97,22 @@ const Sidebar = ({ page }: SidebarProps) => {
                     </p>
 
                     <button
-                        onClick={() => setIsOpen(false)}
-                        className="flex w-full items-center gap-3 rounded-lg bg-blue-50 px-4 py-3 text-left font-medium text-blue-600"
+                        onClick={() => {
+                            setIsOpen(false);
+                            ChangePage("dashboard"); // Change page to dashboard
+                        }}
+                        className="flex cursor-pointer w-full items-center gap-3 rounded-lg bg-blue-50 px-4 py-3 text-left font-medium text-blue-600 hover:bg-blue-100 transition-colors duration-200"
                     >
                         <LayoutDashboard size={21} />
                         Dashboard
                     </button>
 
                     <button
-                        onClick={() => setIsOpen(false)}
-                        className="flex w-full items-center gap-3 rounded-lg bg-blue-50 px-4 py-3 text-left font-medium text-blue-600"
+                        onClick={() => {
+                            setIsOpen(false);
+                            ChangePage("payroll"); // Change page to payroll
+                        }}
+                        className="flex cursor-pointer w-full items-center gap-3 rounded-lg bg-blue-50 px-4 py-3 text-left font-medium text-blue-600 hover:bg-blue-100 transition-colors duration-200"
                     >
                         <Wallet size={21} />
                         Payroll
@@ -108,16 +120,22 @@ const Sidebar = ({ page }: SidebarProps) => {
 
 
                     <button
-                        onClick={() => setIsOpen(false)}
-                        className="flex w-full items-center gap-3 rounded-lg bg-blue-50 px-4 py-3 text-left font-medium text-blue-600"
+                        onClick={() => {
+                            setIsOpen(false);
+                            ChangePage("employee"); // Change page to employee
+                        }}
+                        className="flex cursor-pointer w-full items-center gap-3 rounded-lg bg-blue-50 px-4 py-3 text-left font-medium text-blue-600 hover:bg-blue-100 transition-colors duration-200"
                     >
                         <UserRound size={21} />
                         Employee
                     </button>
 
                     <button
-                        onClick={() => setIsOpen(false)}
-                        className="flex w-full items-center gap-3 rounded-lg bg-blue-50 px-4 py-3 text-left font-medium text-blue-600"
+                        onClick={() => {
+                            setIsOpen(false);
+                            ChangePage("attendance"); // Change page to attendance
+                        }}
+                        className="flex cursor-pointer w-full items-center gap-3 rounded-lg bg-blue-50 px-4 py-3 text-left font-medium text-blue-600 hover:bg-blue-100 transition-colors duration-200"
                     >
                         <Clock size={21} />
                         Attendance
@@ -128,8 +146,11 @@ const Sidebar = ({ page }: SidebarProps) => {
                     </p>
 
                     <button
-                        onClick={() => setIsOpen(false)}
-                        className="flex w-full items-center gap-3 rounded-lg bg-blue-50 px-4 py-3 text-left font-medium text-blue-600"
+                        onClick={() => {
+                            setIsOpen(false);
+                            ChangePage("jobs"); // Change page to jobs
+                        }}
+                        className="flex cursor-pointer w-full items-center gap-3 rounded-lg bg-blue-50 px-4 py-3 text-left font-medium text-blue-600 hover:bg-blue-100 transition-colors duration-200"
                     >
                         <Briefcase size={21} />
                         Jobs
@@ -137,16 +158,22 @@ const Sidebar = ({ page }: SidebarProps) => {
 
 
                     <button
-                        onClick={() => setIsOpen(false)}
-                        className="flex w-full items-center gap-3 rounded-lg bg-blue-50 px-4 py-3 text-left font-medium text-blue-600"
+                        onClick={() => {
+                            setIsOpen(false);
+                            ChangePage("candidates"); // Change page to candidates
+                        }}
+                        className="flex cursor-pointer w-full items-center gap-3 rounded-lg bg-blue-50 px-4 py-3 text-left font-medium text-blue-600 hover:bg-blue-100 transition-colors duration-200"
                     >
                         <Users size={21} />
                         Candidate
                     </button>
 
                     <button
-                        onClick={() => setIsOpen(false)}
-                        className="flex w-full items-center gap-3 rounded-lg bg-blue-50 px-4 py-3 text-left font-medium text-blue-600"
+                        onClick={() => {
+                            setIsOpen(false);
+                            ChangePage("calendar"); // Change page to calendar
+                        }}
+                        className="flex cursor-pointer w-full items-center gap-3 rounded-lg bg-blue-50 px-4 py-3 text-left font-medium text-blue-600 hover:bg-blue-100 transition-colors duration-200"
                     >
                         <Calendar size={21} />
                         Calendar
@@ -157,8 +184,11 @@ const Sidebar = ({ page }: SidebarProps) => {
                     </p>
 
                     <button
-                        onClick={() => setIsOpen(false)}
-                        className="flex w-full items-center gap-3 rounded-lg bg-blue-50 px-4 py-3 text-left font-medium text-blue-600"
+                        onClick={() => {
+                            setIsOpen(false);
+                            ChangePage("helpCenter"); // Change page to help center
+                        }}
+                        className="flex cursor-pointer w-full items-center gap-3 rounded-lg bg-blue-50 px-4 py-3 text-left font-medium text-blue-600 hover:bg-blue-100 transition-colors duration-200"
                     >
                         <HelpCircleIcon size={21} />
                         Help Center

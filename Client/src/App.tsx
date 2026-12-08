@@ -30,6 +30,13 @@ function App() {
     if (Page === "register") return <Auth page="register" />; // Render Register component if Page state is "register"
     if (Page === "forgotPassword") return <Auth page="forgotPassword" />; // Render ForgotPassword component if Page state is "forgotPassword"
     if( Page === "dashboard") return <Sidebar page="dashboard" />; // Render Dashboard component if Page state is "dashboard"
+    if( Page === "payroll") return <Sidebar page="payroll" />; // Render Payroll component if Page state is "payroll"
+    if( Page === "employee") return <Sidebar page="employee" />; // Render Employee component if Page state is "employee"
+    if( Page === "attendance") return <Sidebar page="attendance" />; // Render Attendance component if Page state is "attendance"
+    if( Page === "jobs") return <Sidebar page="jobs" />; // Render Jobs component if Page state is "jobs"
+    if( Page === "candidates") return <Sidebar page="candidates" />; // Render Candidates component if Page state is "candidates"
+    if( Page === "calendar") return <Sidebar page="calendar" />; // Render Calendar component if Page state is "calendar"
+    if( Page === "helpCenter") return <Sidebar page="helpCenter" />; // Render HelpCenter component if Page state is "helpCenter" 
     // Default case if Page state doesn't match any known page
     console.warn('Unknown page state:', Page);
     return <></>; // Render Home component if Page state is unknown
