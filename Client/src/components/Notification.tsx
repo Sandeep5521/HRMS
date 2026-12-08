@@ -105,7 +105,7 @@ export default function Notification({
 
             <button
               onClick={onClose}
-              className="text-gray-400 hover:text-gray-700"
+              className="text-gray-400 cursor-pointer hover:text-gray-700"
             >
               ✕
             </button>
