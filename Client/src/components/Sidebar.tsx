@@ -3,8 +3,9 @@ import { useState,useContext } from "react";
 import { Menu, X, LayoutDashboard, Building2, Clock, Wallet, Users, Briefcase, Calendar, HelpCircleIcon, UserRound, LogOut } from "lucide-react";
 import Dashboard from "./Dashboard";
 import {PageChangeContext,NotificationContext} from '../App';
-import Employee from "./Employee";
 import PageNotFound from "./PageNotFound";
+import EmployeeList from "./Employee";
+import EmployeeForm from "./EmployeeForm";
 
 interface SidebarProps {
     // Define any props you want to pass to the Sidebar component here
@@ -26,9 +27,13 @@ const Sidebar = ({ page }: SidebarProps) => {
             // Load dashboard page
             return <Dashboard />;
         }
-        else if (page === "employee") {
-            // Load employee page
-            return <Employee />;
+        else if (page === "employeeList") {
+            // Load employee list page
+            return <EmployeeList />;
+        }
+        else if(page === "employeeForm") {
+            // Load employee form page
+            return <EmployeeForm/>;
         }
         return <PageNotFound />; // Load PageNotFound for any other page
     }
@@ -100,6 +105,7 @@ const Sidebar = ({ page }: SidebarProps) => {
                         onClick={() => {
                             setIsOpen(false);
                             ChangePage("dashboard"); // Change page to dashboard
+                            ShowNotification({ show: false, message: "", type: "success" }); // Reset notification when page changes
                         }}
                         className="flex cursor-pointer w-full items-center gap-3 rounded-lg bg-blue-50 px-4 py-3 text-left font-medium text-blue-600 hover:bg-blue-100 transition-colors duration-200"
                     >
@@ -111,6 +117,7 @@ const Sidebar = ({ page }: SidebarProps) => {
                         onClick={() => {
                             setIsOpen(false);
                             ChangePage("payroll"); // Change page to payroll
+                            ShowNotification({ show: false, message: "", type: "success" }); // Reset notification when page changes
                         }}
                         className="flex cursor-pointer w-full items-center gap-3 rounded-lg bg-blue-50 px-4 py-3 text-left font-medium text-blue-600 hover:bg-blue-100 transition-colors duration-200"
                     >
@@ -122,7 +129,8 @@ const Sidebar = ({ page }: SidebarProps) => {
                     <button
                         onClick={() => {
                             setIsOpen(false);
-                            ChangePage("employee"); // Change page to employee
+                            ChangePage("employeeList"); // Change page to employee list
+                            ShowNotification({ show: false, message: "", type: "success" }); // Reset notification when page changes
                         }}
                         className="flex cursor-pointer w-full items-center gap-3 rounded-lg bg-blue-50 px-4 py-3 text-left font-medium text-blue-600 hover:bg-blue-100 transition-colors duration-200"
                     >

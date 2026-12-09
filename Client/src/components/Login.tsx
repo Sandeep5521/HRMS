@@ -156,6 +156,7 @@ const Login = () => {
                                 ShowNotification({ show: true, message: "Please enter a valid email before proceeding to forgot password.", type: "error" });
                             }
                             else{
+                                ShowNotification({ show: false, message: "", type: "success" });
                                 ChangePage('forgotPassword');
                             }
                         }}
@@ -189,7 +190,10 @@ const Login = () => {
 
                 <button
                   type="button"
-                  onClick={()=>{ ChangePage('register'); }}
+                  onClick={()=>{ 
+                    ShowNotification({ show: false, message: "", type: "success" });
+                    ChangePage('register');
+                  }}
                   className="ml-2 text-sm font-semibold text-blue-600 hover:text-blue-700 cursor-pointer"
                 >
                   Sign Up

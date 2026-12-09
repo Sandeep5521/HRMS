@@ -4,15 +4,17 @@ import {
     ArrowLeft,
     Home
 } from "lucide-react";
-import {PageChangeContext} from '../App';
+import {NotificationContext, PageChangeContext} from '../App';
 import { useContext } from "react";
 
 const PageNotFound = () => {
 
     const ChangePage = useContext(PageChangeContext);
+    const ShowNotification = useContext(NotificationContext);
 
     const HandleDashboard = () => {
         ChangePage("dashboard");
+        ShowNotification({ show: false, message: "", type: "success" });
     }
 
     return (
@@ -50,7 +52,10 @@ const PageNotFound = () => {
                 <div className="flex flex-col justify-center gap-3 sm:flex-row">
 
                     <button
-                        onClick={() => ChangePage("login")}
+                        onClick={() => {
+                            ChangePage("dashboard");
+                            ShowNotification({ show: false, message: "", type: "success" });
+                        }}
                         className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-gray-300 px-5 py-3 font-medium text-gray-700 transition hover:bg-gray-50"
                     >
                         <ArrowLeft size={19} />

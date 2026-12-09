@@ -1,10 +1,10 @@
 import React, { useRef, useState,useContext } from "react";
-import { PageChangeContext } from "../App";
+import { PageChangeContext,NotificationContext } from "../App";
 
 const ForgotPassword = () => {
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
-  //const ShowNotification = useContext(NotificationContext);
+  const ShowNotification = useContext(NotificationContext);
   const ChangePage = useContext(PageChangeContext);
 
   const handleChange = (index: number, value: string) => {
@@ -111,7 +111,10 @@ const ForgotPassword = () => {
 
         <button
           type="button"
-          onClick={() => ChangePage('login')}
+          onClick={() => {
+            ChangePage('login');
+            ShowNotification({ show: false, message: "", type: "success" });
+          }}
           className="w-full text-blue-600 font-medium hover:text-blue-700 cursor-pointer"
         >
           Back to Sign In

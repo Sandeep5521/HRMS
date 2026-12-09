@@ -238,7 +238,10 @@ const Register = () => {
 
         <div className="mt-6 text-center">
           <button
-            onClick={()=>{ChangePage('login')}}
+            onClick={()=>{
+              ChangePage('login')
+              ShowNotification({ show: false, message: "", type: "success" });
+            }}
             className="text-blue-600 hover:text-blue-700 font-medium cursor-pointer"
           >
             Back to Login

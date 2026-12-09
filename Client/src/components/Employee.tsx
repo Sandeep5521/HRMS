@@ -1,5 +1,4 @@
-
-import { useState } from "react";
+import { useContext, useState } from "react";
 import {
     Search,
     Plus,
@@ -10,6 +9,7 @@ import {
     Mail,
     CalendarDays
 } from "lucide-react";
+import { NotificationContext, PageChangeContext } from "../App";
 
 interface EmployeeData {
     id: number;
@@ -75,10 +75,12 @@ const employeeData: EmployeeData[] = [
     }
 ];
 
-const Employee = () => {
+const EmployeeList = () => {
 
     const [searchText, setSearchText] = useState("");
     const [department, setDepartment] = useState("All");
+    const ChangePage = useContext(PageChangeContext);
+    const ShowNotification = useContext(NotificationContext);
     
     const filteredEmployees = employeeData.filter((employee) => {
 
@@ -118,8 +120,11 @@ const Employee = () => {
                 </div>
 
                 <button
-                    onClick={() => alert("Add Employee UI coming soon!")}
-                    className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-3 font-medium text-white shadow-sm transition hover:bg-blue-700"
+                    onClick={() => {
+                        ChangePage("employeeForm");
+                        ShowNotification({ show: false, message: "", type: "success" });
+                    }}
+                    className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-3 font-medium text-white shadow-sm transition hover:bg-blue-700 cursor-pointer"
                 >
                     <Plus size={20} />
                     Add Employee
@@ -355,4 +360,4 @@ const Employee = () => {
     );
 };
 
-export default Employee;
+export default EmployeeList;
