@@ -1,11 +1,11 @@
 
 import { useState,useContext } from "react";
 import { Menu, X, LayoutDashboard, Building2, Clock, Wallet, Users, Briefcase, Calendar, HelpCircleIcon, UserRound, LogOut } from "lucide-react";
-import Dashboard from "./Dashboard";
+import Dashboard from "../pages/Dashboard";
 import {PageChangeContext,NotificationContext} from '../App';
-import PageNotFound from "./PageNotFound";
-import EmployeeList from "./Employee";
-import EmployeeForm from "./EmployeeForm";
+import PageNotFound from "../pages/PageNotFound";
+import EmployeeList from "../pages/Employee";
+import EmployeeForm from "../pages/EmployeeForm";
 
 interface SidebarProps {
     // Define any props you want to pass to the Sidebar component here

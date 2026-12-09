@@ -1,6 +1,6 @@
-import Login from "./Login";
-import ForgotPassword from "./ForgetPassword";
-import Register from "./Register";
+import Login from "../pages/Login";
+import ForgotPassword from "../pages/ForgetPassword";
+import Register from "../pages/Register";
 
 interface AuthProps {
   // Define any props if needed
