@@ -6,6 +6,7 @@ import {PageChangeContext,NotificationContext} from '../App';
 import PageNotFound from "../pages/PageNotFound";
 import EmployeeList from "../pages/Employee";
 import EmployeeForm from "../pages/EmployeeForm";
+import Payroll from "../pages/Payroll";
 
 interface SidebarProps {
     // Define any props you want to pass to the Sidebar component here
@@ -34,6 +35,10 @@ const Sidebar = ({ page }: SidebarProps) => {
         else if(page === "employeeForm") {
             // Load employee form page
             return <EmployeeForm/>;
+        }
+        else if(page === "payroll") {
+            // Load payroll page
+            return <Payroll />;
         }
         return <PageNotFound />; // Load PageNotFound for any other page
     }
