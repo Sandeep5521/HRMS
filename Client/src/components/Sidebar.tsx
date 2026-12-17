@@ -7,6 +7,7 @@ import PageNotFound from "../pages/PageNotFound";
 import EmployeeList from "../pages/Employee";
 import EmployeeForm from "../pages/EmployeeForm";
 import Payroll from "../pages/Payroll";
+import Attendance from "../pages/Attendence";
 
 interface SidebarProps {
     // Define any props you want to pass to the Sidebar component here
@@ -39,6 +40,10 @@ const Sidebar = ({ page }: SidebarProps) => {
         else if(page === "payroll") {
             // Load payroll page
             return <Payroll />;
+        }
+        else if(page === "attendance") {
+            // Load attendance page
+            return <Attendance />; // Replace with actual Attendance component
         }
         return <PageNotFound />; // Load PageNotFound for any other page
     }
