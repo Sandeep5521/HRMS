@@ -94,7 +94,7 @@ app.UseCors("AllowFrontend");
 
 app.Use(async (context, next) =>
 {
-    Console.WriteLine($"Authorization header: [{context.Request.Headers["Authorization"]}]");
+    //Console.WriteLine($"Authorization header: [{context.Request.Headers["Authorization"]}]");
     await next();
 }); 
 if (!app.Environment.IsDevelopment())
