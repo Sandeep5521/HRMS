@@ -2,7 +2,7 @@
 using HRMSApplication.Data;
 using HRMSApplication.Models;
 
-namespace HRMSApplication.Services
+namespace HRMSApplication.Data.Repositories
 {
     public class UserRepository : IUserRepository
     {
@@ -25,16 +25,17 @@ namespace HRMSApplication.Services
             await _dbContext.SaveChangesAsync();
         }
 
-        public async Task<User?> Get(string username = null,string email = null)
+        public async Task<User?> Get(string username = null, string email = null)
         {
-            if(email != null) return _dbContext.Users.Where(x=>x.Email == email).FirstOrDefault();
+            if (email != null) return _dbContext.Users.Where(x => x.Email == email).FirstOrDefault();
             return _dbContext.Users.Where(x => x.UserName == username).FirstOrDefault();
         }
 
-        public async Task Update(string username,string password)
+        public async Task Update(string username, string password)
         {
-            User user = _dbContext.Users.Where(x=>x.UserName == username).FirstOrDefault();
-            if (user != null) {
+            User user = _dbContext.Users.Where(x => x.UserName == username).FirstOrDefault();
+            if (user != null)
+            {
                 user.Password = password;
                 await _dbContext.SaveChangesAsync();
             }

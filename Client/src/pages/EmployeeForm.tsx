@@ -143,7 +143,7 @@ const EmployeeForm = () => {
 
                         <div>
                             <label className="mb-2 block text-sm font-medium text-gray-700">
-                                First Name *
+                                First Name <span className="text-red-500">*</span>
                             </label>
                             <input
                                 type="text"
@@ -166,7 +166,7 @@ const EmployeeForm = () => {
 
                         <div>
                             <label className="mb-2 block text-sm font-medium text-gray-700">
-                                Last Name *
+                                Last Name <span className="text-red-500">*</span>
                             </label>
                             <input
                                 type="text"
@@ -178,7 +178,7 @@ const EmployeeForm = () => {
 
                         <div>
                             <label className="mb-2 block text-sm font-medium text-gray-700">
-                                Date of Birth *
+                                Date of Birth <span className="text-red-500">*</span>
                             </label>
                             <input
                                 type="date"
@@ -189,7 +189,7 @@ const EmployeeForm = () => {
 
                         <div>
                             <label className="mb-2 block text-sm font-medium text-gray-700">
-                                Gender *
+                                Gender <span className="text-red-500">*</span>
                             </label>
                             <select
                                 required
@@ -246,7 +246,7 @@ const EmployeeForm = () => {
 
                         <div>
                             <label className="mb-2 block text-sm font-medium text-gray-700">
-                                Email Address *
+                                Email Address <span className="text-red-500">*</span>
                             </label>
                             <input
                                 type="email"
@@ -258,7 +258,7 @@ const EmployeeForm = () => {
 
                         <div>
                             <label className="mb-2 block text-sm font-medium text-gray-700">
-                                Phone Number *
+                                Phone Number <span className="text-red-500">*</span>
                             </label>
                             <input
                                 type="tel"
@@ -281,7 +281,7 @@ const EmployeeForm = () => {
 
                         <div className="md:col-span-2 xl:col-span-3">
                             <label className="mb-2 block text-sm font-medium text-gray-700">
-                                Address *
+                                Address <span className="text-red-500">*</span>
                             </label>
                             <textarea
                                 rows={3}
@@ -318,19 +318,19 @@ const EmployeeForm = () => {
 
                         <div>
                             <label className="mb-2 block text-sm font-medium text-gray-700">
-                                Employee ID *
+                                Employee ID <span className="text-red-500">*</span>
                             </label>
                             <input
                                 type="text"
                                 placeholder="EMP001"
-                                required
-                                className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-blue-500"
+                                disabled
+                                className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-blue-500 bg-gray-100 cursor-not-allowed"
                             />
                         </div>
 
                         <div>
                             <label className="mb-2 block text-sm font-medium text-gray-700">
-                                Department *
+                                Department <span className="text-red-500">*</span>
                             </label>
                             <select
                                 required
@@ -349,7 +349,7 @@ const EmployeeForm = () => {
 
                         <div>
                             <label className="mb-2 block text-sm font-medium text-gray-700">
-                                Designation *
+                                Designation <span className="text-red-500">*</span>
                             </label>
                             <input
                                 type="text"
@@ -361,7 +361,7 @@ const EmployeeForm = () => {
 
                         <div>
                             <label className="mb-2 block text-sm font-medium text-gray-700">
-                                Employment Type *
+                                Employment Type <span className="text-red-500">*</span>
                             </label>
                             <select
                                 required
@@ -378,18 +378,18 @@ const EmployeeForm = () => {
 
                         <div>
                             <label className="mb-2 block text-sm font-medium text-gray-700">
-                                Joining Date *
+                                Joining Date <span className="text-red-500">*</span>
                             </label>
                             <input
                                 type="date"
-                                required
-                                className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-blue-500"
+                                defaultValue={new Date().toISOString().split("T")[0]}
+                                className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-blue-500 cursor-text"
                             />
                         </div>
 
                         <div>
                             <label className="mb-2 block text-sm font-medium text-gray-700">
-                                Reporting Manager
+                                Reporting Manager <span className="text-red-500">*</span>
                             </label>
                             <select
                                 defaultValue=""
@@ -404,7 +404,7 @@ const EmployeeForm = () => {
 
                         <div>
                             <label className="mb-2 block text-sm font-medium text-gray-700">
-                                Work Location
+                                Work Location <span className="text-red-500">*</span>
                             </label>
                             <input
                                 type="text"
@@ -415,7 +415,7 @@ const EmployeeForm = () => {
 
                         <div>
                             <label className="mb-2 block text-sm font-medium text-gray-700">
-                                Employment Status
+                                Employment Status <span className="text-red-500">*</span>
                             </label>
                             <select
                                 defaultValue="Active"

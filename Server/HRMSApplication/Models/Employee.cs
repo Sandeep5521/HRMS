@@ -1,28 +1,69 @@
-﻿namespace HRMSApplication.Models
+﻿
+using System.ComponentModel.DataAnnotations;
+
+namespace HRMSApplication.Models
 {
     public class Employee
     {
         public int Id { get; set; }
 
+        // Personal Information
+
+        [Required]
+        [MaxLength(50)]
         public string EmployeeCode { get; set; } = string.Empty;
 
+        [Required]
+        [MaxLength(50)]
         public string FirstName { get; set; } = string.Empty;
 
+        [MaxLength(50)]
+        public string? MiddleName { get; set; }
+
+        [Required]
+        [MaxLength(50)]
         public string LastName { get; set; } = string.Empty;
 
+        public DateTime DateOfBirth { get; set; }
+
+        [Required]
+        public string Gender { get; set; } = string.Empty;
+
+        public string? MaritalStatus { get; set; }
+
+
+        // Contact Information
+
+        [Required]
+        [EmailAddress]
         public string Email { get; set; } = string.Empty;
 
-        // Department relationship
+        [Required]
+        [MaxLength(15)]
+        public string PhoneNumber { get; set; } = string.Empty;
+
+        [MaxLength(15)]
+        public string? AlternatePhone { get; set; }
+
+        [Required]
+        public string Address { get; set; } = string.Empty;
+
+
+        // Employment Information
+
         public int DepartmentId { get; set; }
 
         public Department Department { get; set; } = null!;
 
-        // Designation relationship
         public int DesignationId { get; set; }
 
         public Designation Designation { get; set; } = null!;
 
-        // Self-referencing relationship
+        [Required]
+        public string EmploymentType { get; set; } = string.Empty;
+
+        public DateTime JoiningDate { get; set; }
+
         public int? ReportingManagerID { get; set; }
 
         public Employee? ReportingManager { get; set; }
@@ -30,10 +71,17 @@
         public ICollection<Employee> Reportings { get; set; }
             = new List<Employee>();
 
-        public DateTime JoiningDate { get; set; }
-
-        public decimal Salary { get; set; }
+        public string? WorkLocation { get; set; }
 
         public string Status { get; set; } = "Active";
+
+
+        // Salary Information
+
+        public decimal AnnualCTC { get; set; }
+
+        public decimal BasicSalary { get; set; }
+
+        public string PaymentType { get; set; } = "Monthly";
     }
 }

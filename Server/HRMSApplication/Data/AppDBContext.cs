@@ -18,7 +18,7 @@ namespace HRMSApplication.Data
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
-
+            
             // Employee - Department relationship
             modelBuilder.Entity<Employee>()
                 .HasOne(e => e.Department)
@@ -40,9 +40,14 @@ namespace HRMSApplication.Data
                 .HasForeignKey(e => e.ReportingManagerID)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Salary precision
+            // AnnualCTC precision
             modelBuilder.Entity<Employee>()
-                .Property(e => e.Salary)
+                .Property(e => e.AnnualCTC)
+                .HasPrecision(18, 2);
+
+            // BasicSalary precision
+            modelBuilder.Entity<Employee>()
+                .Property(e => e.BasicSalary)
                 .HasPrecision(18, 2);
         }
     }
