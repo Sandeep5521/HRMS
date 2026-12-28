@@ -9,5 +9,6 @@ namespace HRMSApplication.Contracts
         Task<IEnumerable<Employee>> GetAll();
         Task Update(Employee employee);
         Task Delete(Employee employee);
+        Task<int> GetCode();
     }
 }

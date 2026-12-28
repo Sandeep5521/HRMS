@@ -1,4 +1,5 @@
 ﻿
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using System.ComponentModel.DataAnnotations;
 
 namespace HRMSApplication.Models
@@ -53,10 +54,12 @@ namespace HRMSApplication.Models
 
         public int DepartmentId { get; set; }
 
+        [ValidateNever]
         public Department Department { get; set; } = null!;
 
         public int DesignationId { get; set; }
 
+        [ValidateNever]
         public Designation Designation { get; set; } = null!;
 
         [Required]

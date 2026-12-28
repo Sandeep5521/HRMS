@@ -31,6 +31,11 @@ namespace HRMSApplication.Services
             return await _employeeRepository.GetAll();
         }
 
+        public async Task<int> GetEmpCode()
+        {
+            return await _employeeRepository.GetCode();
+        }
+
         public async Task Update(Employee employee)
         {
             await _employeeRepository.Update(employee);

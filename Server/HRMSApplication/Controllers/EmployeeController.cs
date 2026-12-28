@@ -17,7 +17,21 @@ namespace HRMSApplication.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetEmployees(string? id)
+        [Route("code")]
+        public async Task<IActionResult> GetEmployeeCode()
+        {
+            try
+            { // Replace with actual data retrieval logic
+                return Ok(await employeeService.GetEmpCode());
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, ex.Message);
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetEmployees()
         {
             try
             { // Replace with actual data retrieval logic

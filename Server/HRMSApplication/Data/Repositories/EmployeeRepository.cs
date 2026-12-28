@@ -33,6 +33,13 @@ namespace HRMSApplication.Data.Repositories
             return await _appDBContext.Employees.ToListAsync();
         }
 
+        public async Task<int> GetCode()
+        {
+            if (_appDBContext.Employees.Count() == 0) return 1;
+            var codeData = await _appDBContext.Employees.OrderBy(x=>x.Id).LastAsync();
+            return codeData.Id;
+        }
+
         public async Task Update(Employee employee)
         {
             _appDBContext.Update(employee);

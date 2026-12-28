@@ -1,4 +1,4 @@
-import { useRef, useState,useContext } from "react";
+import { useRef, useState,useContext,useEffect } from "react";
 import {
     UserRound,
     Mail,
@@ -11,12 +11,123 @@ import {
 } from "lucide-react";
 import { PageChangeContext,NotificationContext } from "../App";
 
+interface IEmployee {
+    employeeCode: string;
+    firstName: string;
+    middleName: string;
+    lastName: string;
+    dateOfBirth: string;
+    gender: string;
+    maritalStatus: string;
+    email: string;
+    phoneNumber: string;
+    alternatePhone: string;
+    address: string;
+    department: string;
+    designation: string;
+    employmentType: string;
+    joiningDate: string;
+    reportingManager: string;
+    workLocation: string;
+    employmentStatus: string;
+    annualCTC: number;
+    basicSalary: number;
+    paymentType: string;
+}
+
+interface IDepartment {
+    id: number;
+    name: string;
+}
+
+
+interface IDesignation {
+    id: number;
+    title: string;
+}
+
 const EmployeeForm = () => {
 
     const [profileImage, setProfileImage] = useState<string | null>(null);
     const ProfileImageClick = useRef<HTMLInputElement>(null);
+    const [employee, setEmployee] = useState<IEmployee>({
+        employeeCode: "",
+        firstName: "",
+        middleName: "",
+        lastName: "",
+        dateOfBirth: "",
+        gender: "",
+        maritalStatus: "",
+        email: "",
+        phoneNumber: "",
+        alternatePhone: "",
+        address: "",
+        department: "",
+        designation: "",
+        employmentType: "",
+        joiningDate: new Date().toISOString().split("T")[0],
+        reportingManager: "",
+        workLocation: "",
+        employmentStatus: "Active",
+        annualCTC: 0,
+        basicSalary: 0,
+        paymentType: "Monthly"
+    });
+    const [departments, setDepartments] = useState<IDepartment[]>([]);
+    const [designations, setDesignations] = useState<IDesignation[]>([]);
     const ChangePage = useContext(PageChangeContext);
     const ShowNotification = useContext(NotificationContext);
+
+    const HandleEmployeeCode = async ()=>{
+        try{
+            const response = await fetch("https://localhost:7074/employee/code");
+            const data = await response.json();
+            console.log(data);
+            const employeeCode = data;
+            console.log(typeof employeeCode,"type of employeeCode");
+            setEmployee(prev => (
+                { 
+                    ...prev, 
+                    employeeCode: String(employeeCode) 
+                })
+            );
+        }
+        catch{
+            ShowNotification({ show: true, message: "Error generating employee code.", type: "error" });
+        }
+    }
+
+    const HandleDepartmentLoad = async ()=>{
+        try{
+            const response = await fetch("https://localhost:7074/dept");
+            const data = await response.json();
+            console.log(data);
+            setDepartments(data);
+            console.log("Departments loaded successfully.",departments);
+        }
+        catch{
+            ShowNotification({ show: true, message: "Error loading departments.", type: "error" });
+        }
+    }
+
+    const HandleDesignationLoad = async ()=>{
+        try{
+            const response = await fetch("https://localhost:7074/designation");
+            const data = await response.json();
+            console.log(data);
+            setDesignations(data);
+            console.log("Designations loaded successfully.",designations);
+        }
+        catch{
+            ShowNotification({ show: true, message: "Error loading designations.", type: "error" });
+        }
+    }
+
+    useEffect(()=>{
+        HandleEmployeeCode();
+        HandleDepartmentLoad();
+        HandleDesignationLoad();
+    },[])
 
     const HandleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -26,11 +137,49 @@ const EmployeeForm = () => {
         }
     };
 
-    const HandleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    const HandleSubmit = async(e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-
-        // UI only - API integration will be added later
-        alert("Employee form submitted successfully!");
+        try{
+            const payload = {
+                    FirstName: employee.firstName,
+                    LastName: employee.lastName,
+                    ReportingManagerID: Number(employee.reportingManager),
+                    JoiningDate: new Date(employee.joiningDate),
+                    BasicSalary: Number(employee.basicSalary),
+                    DepartmentId: Number(employee.department),
+                    DesignationId: Number(employee.designation),
+                    Email: employee.email,
+                    EmployeeCode: employee.employeeCode,
+                    Status: employee.employmentStatus,
+                    Address: employee.address,
+                    AlternatePhone: employee.alternatePhone,
+                    AnnualCTC: Number(employee.annualCTC),
+                    DateOfBirth: new Date(employee.dateOfBirth),
+                    EmploymentType: employee.employmentType,
+                    Gender: employee.gender,
+                    MaritalStatus: employee.maritalStatus,
+                    MiddleName: employee.middleName,
+                    PaymentType: employee.paymentType,
+                    PhoneNumber: employee.phoneNumber,
+                    WorkLocation: employee.workLocation
+                };
+            console.log("Submitting Employee Data:", payload);
+            const response = await fetch("https://localhost:7074/employee", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json();
+            console.log(data);
+            console.log("Employee Data Submitted:", employee);
+            //ShowNotification({ show: true, message: "Employee form submitted successfully.", type: "success" });
+            //ChangePage("employeeList");
+        }
+        catch{
+            //ShowNotification({ show: true, message: "Error submitting employee form.", type: "error" });
+        }
     };
 
     return (
@@ -149,6 +298,8 @@ const EmployeeForm = () => {
                                 type="text"
                                 placeholder="Enter first name"
                                 required
+                                value={employee.firstName}
+                                onChange={(e) => setEmployee(prev => ({ ...prev, firstName: e.target.value }))}
                                 className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                             />
                         </div>
@@ -160,6 +311,8 @@ const EmployeeForm = () => {
                             <input
                                 type="text"
                                 placeholder="Enter middle name"
+                                value={employee.middleName}
+                                onChange={(e) => setEmployee(prev => ({ ...prev, middleName: e.target.value }))}
                                 className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                             />
                         </div>
@@ -172,6 +325,8 @@ const EmployeeForm = () => {
                                 type="text"
                                 placeholder="Enter last name"
                                 required
+                                value={employee.lastName}
+                                onChange={(e) => setEmployee(prev => ({ ...prev, lastName: e.target.value }))}
                                 className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                             />
                         </div>
@@ -183,6 +338,8 @@ const EmployeeForm = () => {
                             <input
                                 type="date"
                                 required
+                                value={employee.dateOfBirth}
+                                onChange={(e) => setEmployee(prev => ({ ...prev, dateOfBirth: e.target.value }))}
                                 className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-blue-500"
                             />
                         </div>
@@ -194,13 +351,15 @@ const EmployeeForm = () => {
                             <select
                                 required
                                 defaultValue=""
+                                value={employee.gender}
+                                onChange={(e) => setEmployee(prev => ({ ...prev, gender: e.target.value }))}
                                 className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm outline-none focus:border-blue-500 cursor-pointer"
                             >
                                 <option value="" disabled>Select Gender</option>
-                                <option>Male</option>
-                                <option>Female</option>
-                                <option>Other</option>
-                                <option>Prefer not to say</option>
+                                <option className='cursor-pointer'>Male</option>
+                                <option className='cursor-pointer'>Female</option>
+                                <option className='cursor-pointer'>Other</option>
+                                <option className='cursor-pointer'>Prefer not to say</option>
                             </select>
                         </div>
 
@@ -210,12 +369,14 @@ const EmployeeForm = () => {
                             </label>
                             <select
                                 defaultValue=""
+                                value={employee.maritalStatus}
+                                onChange={(e) => setEmployee(prev => ({ ...prev, maritalStatus: e.target.value }))}
                                 className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm outline-none focus:border-blue-500 cursor-pointer"
                             >
                                 <option value="" disabled>Select Status</option>
-                                <option>Single</option>
-                                <option>Married</option>
-                                <option>Other</option>
+                                <option className='cursor-pointer'>Single</option>
+                                <option className='cursor-pointer'>Married</option>
+                                <option className='cursor-pointer'>Other</option>
                             </select>
                         </div>
 
@@ -252,6 +413,8 @@ const EmployeeForm = () => {
                                 type="email"
                                 placeholder="employee@company.com"
                                 required
+                                value={employee.email}
+                                onChange={(e) => setEmployee(prev => ({ ...prev, email: e.target.value }))}
                                 className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-blue-500"
                             />
                         </div>
@@ -264,6 +427,9 @@ const EmployeeForm = () => {
                                 type="tel"
                                 placeholder="Enter phone number"
                                 required
+                                maxLength={10}
+                                value={employee.phoneNumber}
+                                onChange={(e) => setEmployee(prev => ({ ...prev, phoneNumber: e.target.value }))}
                                 className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-blue-500"
                             />
                         </div>
@@ -275,6 +441,9 @@ const EmployeeForm = () => {
                             <input
                                 type="tel"
                                 placeholder="Enter alternate number"
+                                maxLength={10}
+                                value={employee.alternatePhone}
+                                onChange={(e) => setEmployee(prev => ({ ...prev, alternatePhone: e.target.value }))}
                                 className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-blue-500"
                             />
                         </div>
@@ -287,6 +456,8 @@ const EmployeeForm = () => {
                                 rows={3}
                                 placeholder="Enter complete address"
                                 required
+                                value={employee.address}
+                                onChange={(e) => setEmployee(prev => ({ ...prev, address: e.target.value }))}
                                 className="w-full resize-none rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-blue-500"
                             />
                         </div>
@@ -324,6 +495,8 @@ const EmployeeForm = () => {
                                 type="text"
                                 placeholder="EMP001"
                                 disabled
+                                value={employee.employeeCode}
+                                onChange={(e) => setEmployee(prev => ({ ...prev, employeeCode: e.target.value }))}
                                 className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-blue-500 bg-gray-100 cursor-not-allowed"
                             />
                         </div>
@@ -334,16 +507,26 @@ const EmployeeForm = () => {
                             </label>
                             <select
                                 required
-                                defaultValue=""
+                                value={employee.department}
+                                onChange={(e) => setEmployee(prev => ({ ...prev, department: e.target.value }))}
                                 className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm outline-none focus:border-blue-500 cursor-pointer"
                             >
                                 <option value="" disabled>Select Department</option>
-                                <option>IT</option>
+                                {departments.length === 0 ? (
+                                    <option value="" disabled>Loading Departments...</option>
+                                ) : (
+                                    departments.map((dept) => (
+                                        <option key={dept.id} value={dept.id} className='cursor-pointer'>
+                                            {dept.name}
+                                        </option>
+                                    ))
+                                )}
+                                {/* <option value='234'>IT</option>
                                 <option>HR</option>
                                 <option>Finance</option>
                                 <option>Marketing</option>
                                 <option>Sales</option>
-                                <option>Operations</option>
+                                <option>Operations</option> */}
                             </select>
                         </div>
 
@@ -351,12 +534,21 @@ const EmployeeForm = () => {
                             <label className="mb-2 block text-sm font-medium text-gray-700">
                                 Designation <span className="text-red-500">*</span>
                             </label>
-                            <input
-                                type="text"
-                                placeholder="Enter designation"
+                            <select
                                 required
-                                className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-blue-500"
-                            />
+                                value={employee.designation}
+                                onChange={(e) => setEmployee(prev => ({ ...prev, designation: e.target.value }))}
+                                className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm outline-none focus:border-blue-500 cursor-pointer"
+                            >
+                                <option value="" disabled>Select Designation</option>
+                                {designations.length === 0 ? <option value="" disabled>Loading Designations...</option> : (
+                                    designations.map((desig) => (
+                                        <option key={desig.id} value={desig.id} className='cursor-pointer'>
+                                            {desig.title}
+                                        </option>
+                                    ))
+                                )}
+                            </select>
                         </div>
 
                         <div>
@@ -365,14 +557,15 @@ const EmployeeForm = () => {
                             </label>
                             <select
                                 required
-                                defaultValue=""
+                                value={employee.employmentType}
+                                onChange={(e) => setEmployee(prev => ({ ...prev, employmentType: e.target.value }))}
                                 className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm outline-none focus:border-blue-500 cursor-pointer"
                             >
                                 <option value="" disabled>Select Type</option>
-                                <option>Full Time</option>
-                                <option>Part Time</option>
-                                <option>Contract</option>
-                                <option>Internship</option>
+                                <option className='cursor-pointer' value="Full Time">Full Time</option>
+                                <option className='cursor-pointer' value="Part Time">Part Time</option>
+                                <option className='cursor-pointer' value="Contract">Contract</option>
+                                <option className='cursor-pointer' value="Internship">Internship</option>
                             </select>
                         </div>
 
@@ -382,7 +575,8 @@ const EmployeeForm = () => {
                             </label>
                             <input
                                 type="date"
-                                defaultValue={new Date().toISOString().split("T")[0]}
+                                value={employee.joiningDate}
+                                onChange={(e) => setEmployee(prev => ({ ...prev, joiningDate: e.target.value }))}
                                 className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-blue-500 cursor-text"
                             />
                         </div>
@@ -392,13 +586,14 @@ const EmployeeForm = () => {
                                 Reporting Manager <span className="text-red-500">*</span>
                             </label>
                             <select
-                                defaultValue=""
+                                value={employee.reportingManager}
+                                onChange={(e) => setEmployee(prev => ({ ...prev, reportingManager: e.target.value }))}
                                 className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm outline-none focus:border-blue-500 cursor-pointer"
                             >
                                 <option value="" disabled>Select Manager</option>
-                                <option>Rahul Sharma</option>
-                                <option>Priya Verma</option>
-                                <option>Amit Kumar</option>
+                                <option value="0">Rahul Sharma</option>
+                                {/* <option>Priya Verma</option>
+                                <option>Amit Kumar</option> */}
                             </select>
                         </div>
 
@@ -409,6 +604,8 @@ const EmployeeForm = () => {
                             <input
                                 type="text"
                                 placeholder="Enter work location"
+                                value={employee.workLocation}
+                                onChange={(e) => setEmployee(prev => ({ ...prev, workLocation: e.target.value }))}
                                 className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-blue-500"
                             />
                         </div>
@@ -418,12 +615,14 @@ const EmployeeForm = () => {
                                 Employment Status <span className="text-red-500">*</span>
                             </label>
                             <select
-                                defaultValue="Active"
+                                value={employee.employmentStatus}
+                                onChange={(e) => setEmployee(prev => ({ ...prev, employmentStatus: e.target.value }))}
                                 className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm outline-none focus:border-blue-500 cursor-pointer"
                             >
-                                <option>Active</option>
-                                <option>Inactive</option>
-                                <option>On Leave</option>
+                                <option disabled>Select Employment Status</option>
+                                <option className='cursor-pointer' value="Active">Active</option>
+                                <option className='cursor-pointer' value="Inactive">Inactive</option>
+                                <option className='cursor-pointer' value="On Leave">On Leave</option>
                             </select>
                         </div>
 
@@ -460,6 +659,8 @@ const EmployeeForm = () => {
                                 type="number"
                                 placeholder="Enter annual CTC"
                                 min="0"
+                                value={employee.annualCTC}
+                                onChange={(e) => setEmployee(prev => ({ ...prev, annualCTC: Number(e.target.value) }))}
                                 className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-blue-500"
                             />
                         </div>
@@ -472,6 +673,8 @@ const EmployeeForm = () => {
                                 type="number"
                                 placeholder="Enter basic salary"
                                 min="0"
+                                value={employee.basicSalary}
+                                onChange={(e) => setEmployee(prev => ({ ...prev, basicSalary: Number(e.target.value) }))}
                                 className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-blue-500"
                             />
                         </div>
@@ -481,12 +684,13 @@ const EmployeeForm = () => {
                                 Payment Type
                             </label>
                             <select
-                                defaultValue="Monthly"
+                                value={employee.paymentType}
+                                onChange={(e) => setEmployee(prev => ({ ...prev, paymentType: e.target.value }))}
                                 className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm outline-none focus:border-blue-500 cursor-pointer"
                             >
-                                <option>Monthly</option>
-                                <option>Weekly</option>
-                                <option>Hourly</option>
+                                <option className='cursor-pointer' value="Monthly">Monthly</option>
+                                <option className='cursor-pointer' value="Weekly">Weekly</option>
+                                <option className='cursor-pointer' value="Hourly">Hourly</option>
                             </select>
                         </div>
 
