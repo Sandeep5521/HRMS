@@ -34,8 +34,22 @@ namespace HRMSApplication.Controllers
         public async Task<IActionResult> GetEmployees()
         {
             try
-            { // Replace with actual data retrieval logic
+            {
                 return Ok(await employeeService.GetAll());
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, ex.Message);
+            }
+        }
+
+
+        [HttpGet]
+        public async Task<IActionResult> GetEmployees(int pageNo, int limit)
+        {
+            try
+            {
+                return Ok(await employeeService.GetAllPage(pageNo, limit));
             }
             catch (Exception ex)
             {

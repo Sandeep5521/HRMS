@@ -10,6 +10,16 @@ namespace HRMSApplication.Data.Repositories
         public EmployeeRepository(AppDBContext appDBContext) {
             _appDBContext = appDBContext;
         }
+
+        //public async Task<IEnumerable<Employee>?> GetEmployeesByFilter(string column, string filter) {
+        //{
+        //    Type type = typeof(Employee);
+        //    var colProp = type.GetProperty(column);
+
+        //    _appDBContext.Employees.Where(x=>x.
+        //    return [];
+        //}
+
         public async Task Create(Employee employee)
         {
             try
@@ -37,6 +47,15 @@ namespace HRMSApplication.Data.Repositories
 
         public async Task<IEnumerable<Employee>> GetAll()
         {
+            return await _appDBContext.Employees.ToListAsync();
+        }
+
+        public async Task<IEnumerable<Employee>> GetAllPage(int pageNo = 1, int limit = 0)
+        {
+            if (limit > 0)
+            {
+                return await _appDBContext.Employees.Skip(limit * (pageNo - 1)).Take(limit).ToListAsync();
+            }
             return await _appDBContext.Employees.ToListAsync();
         }
 

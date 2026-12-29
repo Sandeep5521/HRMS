@@ -31,6 +31,11 @@ namespace HRMSApplication.Services
             return await _employeeRepository.GetAll();
         }
 
+        public async Task<IEnumerable<Employee>> GetAllPage(int pageNo, int limit)
+        {
+            return await _employeeRepository.GetAllPage(pageNo,limit);
+        }
+
         public async Task<int> GetEmpCode()
         {
             return await _employeeRepository.GetCode();
