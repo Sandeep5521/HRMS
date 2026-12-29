@@ -12,8 +12,15 @@ namespace HRMSApplication.Data.Repositories
         }
         public async Task Create(Employee employee)
         {
-            await _appDBContext.Employees.AddAsync(employee);
-            await _appDBContext.SaveChangesAsync();
+            try
+            {
+                await _appDBContext.Employees.AddAsync(employee);
+                await _appDBContext.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                throw;
+            }
         }
 
         public async Task Delete(Employee employee)
@@ -37,7 +44,7 @@ namespace HRMSApplication.Data.Repositories
         {
             if (_appDBContext.Employees.Count() == 0) return 1;
             var codeData = await _appDBContext.Employees.OrderBy(x=>x.Id).LastAsync();
-            return codeData.Id;
+            return int.Parse(codeData.EmployeeCode) + 1;
         }
 
         public async Task Update(Employee employee)

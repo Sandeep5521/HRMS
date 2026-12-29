@@ -141,6 +141,10 @@ namespace HRMSApplication.Migrations
                         .HasMaxLength(15)
                         .HasColumnType("nvarchar(15)");
 
+                    b.Property<string>("ProfilePictureUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<int?>("ReportingManagerID")
                         .HasColumnType("int");
 

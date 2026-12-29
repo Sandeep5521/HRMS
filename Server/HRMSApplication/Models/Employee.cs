@@ -10,6 +10,9 @@ namespace HRMSApplication.Models
 
         // Personal Information
 
+        [MaxLength(500)]
+        public string? ProfilePictureUrl { get; set; }
+
         [Required]
         [MaxLength(50)]
         public string EmployeeCode { get; set; } = string.Empty;

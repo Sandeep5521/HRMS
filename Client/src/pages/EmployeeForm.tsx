@@ -12,6 +12,7 @@ import {
 import { PageChangeContext,NotificationContext } from "../App";
 
 interface IEmployee {
+    profileImage: string | null;
     employeeCode: string;
     firstName: string;
     middleName: string;
@@ -48,9 +49,9 @@ interface IDesignation {
 
 const EmployeeForm = () => {
 
-    const [profileImage, setProfileImage] = useState<string | null>(null);
     const ProfileImageClick = useRef<HTMLInputElement>(null);
     const [employee, setEmployee] = useState<IEmployee>({
+        profileImage: null,
         employeeCode: "",
         firstName: "",
         middleName: "",
@@ -133,7 +134,7 @@ const EmployeeForm = () => {
         const file = e.target.files?.[0];
 
         if (file) {
-            setProfileImage(URL.createObjectURL(file));
+            setEmployee(prev => ({ ...prev, profileImage: URL.createObjectURL(file) }));
         }
     };
 
@@ -141,9 +142,10 @@ const EmployeeForm = () => {
         e.preventDefault();
         try{
             const payload = {
+                    ProfilePictureUrl: employee.profileImage,
                     FirstName: employee.firstName,
                     LastName: employee.lastName,
-                    ReportingManagerID: Number(employee.reportingManager),
+                    ReportingManagerID: employee.reportingManager ? Number(employee.reportingManager): null,
                     JoiningDate: new Date(employee.joiningDate),
                     BasicSalary: Number(employee.basicSalary),
                     DepartmentId: Number(employee.department),
@@ -174,11 +176,11 @@ const EmployeeForm = () => {
             const data = await response.json();
             console.log(data);
             console.log("Employee Data Submitted:", employee);
-            //ShowNotification({ show: true, message: "Employee form submitted successfully.", type: "success" });
-            //ChangePage("employeeList");
+            ShowNotification({ show: true, message: "Employee form submitted successfully.", type: "success" });
+            ChangePage("employeeList");
         }
         catch{
-            //ShowNotification({ show: true, message: "Error submitting employee form.", type: "error" });
+            ShowNotification({ show: true, message: "Error submitting employee form.", type: "error" });
         }
     };
 
@@ -225,13 +227,13 @@ const EmployeeForm = () => {
 
                     <div className="flex flex-col items-center gap-5 sm:flex-row">
 
-                        <div className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-blue-50 cursor-pointer" onClick={() => ProfileImageClick.current?.click()}>
+                        <div className="relative flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-blue-50 cursor-pointer" onClick={() => ProfileImageClick.current?.click()}>
 
-                            {profileImage ? (
+                            {employee.profileImage ? (
                                 <img
-                                    src={profileImage}
+                                    src={employee.profileImage}
                                     alt="Employee Profile"
-                                    className="h-full w-full object-cover"
+                                    className="h-full w-full object-cover rounded-full"
                                 />
                             ) : (
                                 <UserRound size={45} className="text-blue-500" />
