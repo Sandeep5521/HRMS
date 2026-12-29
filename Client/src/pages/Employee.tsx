@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useContext, useState,useEffect } from "react";
 import {
     Search,
     Plus,
@@ -10,6 +10,7 @@ import {
     CalendarDays
 } from "lucide-react";
 import { NotificationContext, PageChangeContext } from "../App";
+import type { IDepartment } from "./EmployeeForm";
 
 interface EmployeeData {
     id: number;
@@ -79,9 +80,24 @@ const EmployeeList = () => {
 
     const [searchText, setSearchText] = useState("");
     const [department, setDepartment] = useState("All");
+    const [departmentList, setDepartmentList] = useState<IDepartment[]>([]);
     const ChangePage = useContext(PageChangeContext);
     const ShowNotification = useContext(NotificationContext);
     
+    const fetchDepartments = async () => {
+        try {
+            const response = await fetch("https://localhost:7074/dept");
+            const data = await response.json();
+            setDepartmentList(data);
+        } catch (error) {
+            console.error("Error fetching departments:", error);
+        }
+    };
+
+    useEffect(() =>{
+        fetchDepartments();
+    },[]);
+
     const filteredEmployees = employeeData.filter((employee) => {
 
         const matchesSearch =
@@ -215,19 +231,26 @@ const EmployeeList = () => {
                             placeholder="Search by name, ID or email..."
                             value={searchText}
                             onChange={(e) => setSearchText(e.target.value)}
-                            className="w-full rounded-lg border border-gray-200 py-3 pl-10 pr-4 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                            className="w-full rounded-lg border border-gray-200 py-3 pl-10 pr-4 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 cursor-pointer"
                         />
                     </div>
 
                     <select
                         value={department}
                         onChange={(e) => setDepartment(e.target.value)}
-                        className="rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-blue-500"
+                        className="rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-blue-500 cursor-pointer"
                     >
-                        <option value="All">All Departments</option>
-                        <option value="IT">IT</option>
+                        <option value="All" className="cursor-pointer">
+                            All Departments
+                        </option>
+                        {departmentList.map((dept) => (
+                            <option key={dept.id} value={dept.id} className="cursor-pointer">
+                                {dept.name}
+                            </option>
+                        ))}
+                        {/* <option value="IT">IT</option>
                         <option value="HR">HR</option>
-                        <option value="Finance">Finance</option>
+                        <option value="Finance">Finance</option> */}
                     </select>
 
                 </div>

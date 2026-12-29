@@ -47,6 +47,13 @@ interface IDesignation {
     title: string;
 }
 
+interface IReportingManager {
+    employeeCode: string;
+    firstName: string;
+    middleName: string;
+    lastName: string;
+}
+
 const EmployeeForm = () => {
 
     const ProfileImageClick = useRef<HTMLInputElement>(null);
@@ -76,6 +83,7 @@ const EmployeeForm = () => {
     });
     const [departments, setDepartments] = useState<IDepartment[]>([]);
     const [designations, setDesignations] = useState<IDesignation[]>([]);
+    const [reportingManagers, setReportingManagers] = useState<IReportingManager[]>([]);
     const ChangePage = useContext(PageChangeContext);
     const ShowNotification = useContext(NotificationContext);
 
@@ -124,10 +132,24 @@ const EmployeeForm = () => {
         }
     }
 
+    const HandleReportingManagerLoad = async ()=>{
+        try{
+            const response = await fetch("https://localhost:7074/employee");
+            const data = await response.json();
+            console.log(data);
+            setReportingManagers(data);
+            console.log("Reporting managers loaded successfully.",reportingManagers);
+        }
+        catch{
+            ShowNotification({ show: true, message: "Error loading reporting managers.", type: "error" });
+        }
+    }
+
     useEffect(()=>{
         HandleEmployeeCode();
         HandleDepartmentLoad();
         HandleDesignationLoad();
+        HandleReportingManagerLoad();
     },[])
 
     const HandleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -141,6 +163,10 @@ const EmployeeForm = () => {
     const HandleSubmit = async(e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         try{
+            if(e.currentTarget.checkValidity() === false){
+                //e.currentTarget.reportValidity();
+                return;
+            }
             const payload = {
                     ProfilePictureUrl: employee.profileImage,
                     FirstName: employee.firstName,
@@ -588,14 +614,18 @@ const EmployeeForm = () => {
                                 Reporting Manager <span className="text-red-500">*</span>
                             </label>
                             <select
+                                required
                                 value={employee.reportingManager}
                                 onChange={(e) => setEmployee(prev => ({ ...prev, reportingManager: e.target.value }))}
                                 className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm outline-none focus:border-blue-500 cursor-pointer"
                             >
                                 <option value="" disabled>Select Manager</option>
-                                <option value="0">Rahul Sharma</option>
-                                {/* <option>Priya Verma</option>
-                                <option>Amit Kumar</option> */}
+                                {reportingManagers.length === 0 ? <option> No managers available </option> : 
+                                reportingManagers.map((manager) => (
+                                    <option key={manager.employeeCode} value={manager.employeeCode}>
+                                        {manager.firstName} {manager.middleName} {manager.lastName}
+                                    </option>
+                                ))}
                             </select>
                         </div>
 
@@ -608,6 +638,7 @@ const EmployeeForm = () => {
                                 placeholder="Enter work location"
                                 value={employee.workLocation}
                                 onChange={(e) => setEmployee(prev => ({ ...prev, workLocation: e.target.value }))}
+                                required
                                 className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-blue-500"
                             />
                         </div>
@@ -617,9 +648,11 @@ const EmployeeForm = () => {
                                 Employment Status <span className="text-red-500">*</span>
                             </label>
                             <select
+                                required
+                                disabled
                                 value={employee.employmentStatus}
                                 onChange={(e) => setEmployee(prev => ({ ...prev, employmentStatus: e.target.value }))}
-                                className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm outline-none focus:border-blue-500 cursor-pointer"
+                                className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm outline-none focus:border-blue-500 cursor-pointer disabled:bg-gray-100 disabled:cursor-not-allowed"
                             >
                                 <option disabled>Select Employment Status</option>
                                 <option className='cursor-pointer' value="Active">Active</option>
@@ -663,7 +696,7 @@ const EmployeeForm = () => {
                                 min="0"
                                 value={employee.annualCTC}
                                 onChange={(e) => setEmployee(prev => ({ ...prev, annualCTC: Number(e.target.value) }))}
-                                className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-blue-500"
+                                className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-blue-500 aria-invalid:border-red-500 aria-invalid:ring-1 aria-invalid:ring-red-500"
                             />
                         </div>
 
@@ -677,8 +710,12 @@ const EmployeeForm = () => {
                                 min="0"
                                 value={employee.basicSalary}
                                 onChange={(e) => setEmployee(prev => ({ ...prev, basicSalary: Number(e.target.value) }))}
-                                className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-blue-500"
+                                aria-invalid={employee.basicSalary < 0 || employee.basicSalary > employee.annualCTC}
+                                className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-blue-500 aria-invalid:border-red-500 aria-invalid:ring-1 aria-invalid:ring-red-500"
                             />
+                            <p className={`mt-1 h-2 text-sm ${employee.basicSalary < 0 || employee.basicSalary > employee.annualCTC ? 'text-red-600' : 'text-gray-500 hidden'}`}>
+                                {employee.basicSalary < 0 || employee.basicSalary > employee.annualCTC ? '🛑 Basic salary must be between 0 and Annual CTC.' : ''}
+                            </p>
                         </div>
 
                         <div>
@@ -732,3 +769,4 @@ const EmployeeForm = () => {
 };
 
 export default EmployeeForm;
+export type { IDepartment };
