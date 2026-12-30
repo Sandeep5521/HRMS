@@ -1,4 +1,5 @@
 ﻿using HRMSApplication.Models;
+using System.Linq.Expressions;
 
 namespace HRMSApplication.Contracts
 {
@@ -11,5 +12,6 @@ namespace HRMSApplication.Contracts
         Task Update(Employee employee);
         Task Delete(Employee employee);
         Task<int> GetCode();
+        Task<IEnumerable<Employee>?> GetEmployeesByFilter(Expression<Func<Employee,bool>> filter);
     }
 }

@@ -85,9 +85,14 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowFrontend",
         policy =>
         {
-            policy.WithOrigins("http://localhost:5173") // React app URL
+
+            policy.AllowAnyOrigin()
                   .AllowAnyHeader()
                   .AllowAnyMethod();
+            //policy.AllowAnyOrigin();
+            //policy.WithOrigins("http://localhost:5173") // React app URL
+            //      .AllowAnyHeader()
+            //      .AllowAnyMethod();
         });
 });
 
@@ -96,19 +101,17 @@ builder.Services.AddControllers();
 // ... rest of the code
 var app = builder.Build();
 
-// Use CORS before Authorization
-app.UseCors("AllowFrontend");
-
-app.Use(async (context, next) =>
-{
-    //Console.WriteLine($"Authorization header: [{context.Request.Headers["Authorization"]}]");
-    await next();
-}); 
 if (!app.Environment.IsDevelopment())
 {
     app.UseHttpsRedirection();
 }
+
+app.UseRouting();
+
+app.UseCors("AllowFrontend");
+
 app.UseAuthentication();
+
 app.UseAuthorization();
 
 app.MapControllers();

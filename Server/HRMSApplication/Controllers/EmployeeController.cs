@@ -45,7 +45,8 @@ namespace HRMSApplication.Controllers
 
 
         [HttpGet]
-        public async Task<IActionResult> GetEmployees(int pageNo, int limit)
+        [Route("page")]
+        public async Task<IActionResult> GetEmployeesPageLimit(int pageNo, int limit)
         {
             try
             {
@@ -57,8 +58,24 @@ namespace HRMSApplication.Controllers
             }
         }
 
+
+
+        [HttpGet]
+        [Route("filter")]
+        public async Task<IActionResult> GetEmployeesFilter(string col, string opr,string val)
+        {
+            try
+            {
+                return Ok(await employeeService.GetAllPageFilter(col,opr,val));
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, ex.Message);
+            }
+        }
+
         [HttpGet("{id:int}")]
-        public async Task<IActionResult> GetEmployees(int id)
+        public async Task<IActionResult> GetEmployeesById(int id)
         {
             try
             {

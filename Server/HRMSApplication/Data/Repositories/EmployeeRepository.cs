@@ -1,6 +1,7 @@
 ﻿using HRMSApplication.Contracts;
 using HRMSApplication.Models;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace HRMSApplication.Data.Repositories
 {
@@ -11,14 +12,10 @@ namespace HRMSApplication.Data.Repositories
             _appDBContext = appDBContext;
         }
 
-        //public async Task<IEnumerable<Employee>?> GetEmployeesByFilter(string column, string filter) {
-        //{
-        //    Type type = typeof(Employee);
-        //    var colProp = type.GetProperty(column);
-
-        //    _appDBContext.Employees.Where(x=>x.
-        //    return [];
-        //}
+        public async Task<IEnumerable<Employee>?> GetEmployeesByFilter(Expression<Func<Employee,bool>> filter)
+        {
+            return await _appDBContext.Employees.Where(filter).ToListAsync();
+        }
 
         public async Task Create(Employee employee)
         {

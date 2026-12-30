@@ -81,6 +81,9 @@ const EmployeeList = () => {
     const [searchText, setSearchText] = useState("");
     const [department, setDepartment] = useState("All");
     const [departmentList, setDepartmentList] = useState<IDepartment[]>([]);
+    const [activeEmployeeCount, setActiveEmployeeCount] = useState<number>(0);
+    const [inactiveEmployeeCount, setInactiveEmployeeCount] = useState<number>(0);
+    const [totalEmployeeCount, setTotalEmployeeCount] = useState<number>(0);
     const ChangePage = useContext(PageChangeContext);
     const ShowNotification = useContext(NotificationContext);
     
@@ -94,8 +97,50 @@ const EmployeeList = () => {
         }
     };
 
+    const fetchEmployeeDataActiveFilter = async () => {
+        try {
+            const response = await fetch("https://localhost:7074/employee/filter?col=Status&opr=eq&val=Active");
+            const data = await response.json();
+            // Assuming the API returns an array of employees
+            console.log("Filtered employee data:", data);
+            console.log("Filtered employee data length:", data.length);
+            setActiveEmployeeCount(data.length);
+        } catch (error) {
+            console.error("Error fetching filtered employee data:", error);
+        }
+    };
+
+    const fetchEmployeeDataInactiveFilter = async () => {
+        try {
+            const response = await fetch("https://localhost:7074/employee/filter?col=Status&opr=eq&val=Inactive");
+            const data = await response.json();
+            // Assuming the API returns an array of employees
+            console.log("Filtered employee data:", data);
+            console.log("Filtered employee data length:", data.length);
+            setInactiveEmployeeCount(data.length);
+        } catch (error) {
+            console.error("Error fetching filtered employee data:", error);
+        }
+    };
+
+    const fetchEmployeeData = async () => {
+        try {
+            const response = await fetch("https://localhost:7074/employee");
+            const data = await response.json();
+            // Assuming the API returns an array of employees
+            console.log("Filtered employee data:", data);
+            console.log("Filtered employee data length:", data.length);
+            setTotalEmployeeCount(data.length);
+        } catch (error) {
+            console.error("Error fetching filtered employee data:", error);
+        }
+    };
+
     useEffect(() =>{
         fetchDepartments();
+        fetchEmployeeDataActiveFilter();
+        fetchEmployeeDataInactiveFilter();
+        fetchEmployeeData();
     },[]);
 
     const filteredEmployees = employeeData.filter((employee) => {
@@ -111,13 +156,13 @@ const EmployeeList = () => {
         return matchesSearch && matchesDepartment;
     });
 
-    const activeEmployees = employeeData.filter(
-        employee => employee.status === "Active"
-    ).length;
+    // const activeEmployees = employeeData.filter(
+    //     employee => employee.status === "Active"
+    // ).length;
 
-    const inactiveEmployees = employeeData.filter(
-        employee => employee.status === "Inactive"
-    ).length;
+    // const inactiveEmployees = employeeData.filter(
+    //     employee => employee.status === "Inactive"
+    // ).length;
 
     return (
         <div className="min-h-screen bg-gray-100 p-4 sm:p-6 lg:ml-64">
@@ -158,7 +203,7 @@ const EmployeeList = () => {
                                 Total Employees
                             </p>
                             <h2 className="mt-2 text-3xl font-bold text-gray-800">
-                                {employeeData.length}
+                                {totalEmployeeCount}
                             </h2>
                         </div>
 
@@ -175,7 +220,7 @@ const EmployeeList = () => {
                                 Active Employees
                             </p>
                             <h2 className="mt-2 text-3xl font-bold text-green-600">
-                                {activeEmployees}
+                                {activeEmployeeCount}
                             </h2>
                         </div>
 
@@ -192,7 +237,7 @@ const EmployeeList = () => {
                                 Inactive Employees
                             </p>
                             <h2 className="mt-2 text-3xl font-bold text-red-600">
-                                {inactiveEmployees}
+                                {inactiveEmployeeCount}
                             </h2>
                         </div>
 
