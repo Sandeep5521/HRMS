@@ -8,7 +8,7 @@ namespace HRMSApplication.Contracts
         Task<EmployeeDTO?> Get(int id);
         Task<int> GetEmpCode();
         Task<IEnumerable<EmployeeDTO>> GetAll();
-        Task<IEnumerable<EmployeeDTO>> GetAllPage(int pageNo,int limit);
+        Task<IEnumerable<GetEmployeeDTO>> GetAllPage(int pageNo,int limit);
         Task Update(EmployeeDTO employee);
         Task Delete(EmployeeDTO employee);
         Task<IEnumerable<EmployeeDTO>> GetAllPageFilter(string column, string Operator, string value);

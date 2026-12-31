@@ -51,7 +51,10 @@ namespace HRMSApplication.Data.Repositories
         {
             if (limit > 0)
             {
-                return await _appDBContext.Employees.Skip(limit * (pageNo - 1)).Take(limit).ToListAsync();
+                return await _appDBContext.Employees
+                    .Include(x=>x.Department)
+                    .Include(x=>x.Designation)
+                    .Skip(limit * (pageNo - 1)).Take(limit).ToListAsync();
             }
             return await _appDBContext.Employees.ToListAsync();
         }

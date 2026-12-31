@@ -1,4 +1,4 @@
-import { useContext, useState,useEffect } from "react";
+import { useContext, useState, useEffect } from "react";
 import {
     Search,
     Plus,
@@ -12,10 +12,12 @@ import {
 import { NotificationContext, PageChangeContext } from "../App";
 import type { IDepartment } from "./EmployeeForm";
 
-interface EmployeeData {
+interface IEmployeeData {
     id: number;
-    employeeId: string;
-    name: string;
+    employeeCode: string;
+    firstName: string;
+    middleName: string;
+    lastName: string;
     email: string;
     designation: string;
     department: string;
@@ -23,58 +25,58 @@ interface EmployeeData {
     status: "Active" | "Inactive";
 }
 
-const employeeData: EmployeeData[] = [
-    {
-        id: 1,
-        employeeId: "EMP001",
-        name: "Rahul Sharma",
-        email: "rahul@company.com",
-        designation: "Software Developer",
-        department: "IT",
-        joiningDate: "12 Jan 2023",
-        status: "Active"
-    },
-    {
-        id: 2,
-        employeeId: "EMP002",
-        name: "Priya Verma",
-        email: "priya@company.com",
-        designation: "HR Manager",
-        department: "HR",
-        joiningDate: "05 Mar 2022",
-        status: "Active"
-    },
-    {
-        id: 3,
-        employeeId: "EMP003",
-        name: "Amit Kumar",
-        email: "amit@company.com",
-        designation: "Accountant",
-        department: "Finance",
-        joiningDate: "20 Jun 2023",
-        status: "Active"
-    },
-    {
-        id: 4,
-        employeeId: "EMP004",
-        name: "Sneha Patel",
-        email: "sneha@company.com",
-        designation: "UI/UX Designer",
-        department: "IT",
-        joiningDate: "15 Aug 2021",
-        status: "Inactive"
-    },
-    {
-        id: 5,
-        employeeId: "EMP005",
-        name: "Vikash Singh",
-        email: "vikash@company.com",
-        designation: "Recruiter",
-        department: "HR",
-        joiningDate: "10 Feb 2024",
-        status: "Active"
-    }
-];
+// const employeeData: IEmployeeData[] = [
+//     {
+//         id: 1,
+//         employeeId: "EMP001",
+//         name: "Rahul Sharma",
+//         email: "rahul@company.com",
+//         designation: "Software Developer",
+//         department: "IT",
+//         joiningDate: "12 Jan 2023",
+//         status: "Active"
+//     },
+//     {
+//         id: 2,
+//         employeeId: "EMP002",
+//         name: "Priya Verma",
+//         email: "priya@company.com",
+//         designation: "HR Manager",
+//         department: "HR",
+//         joiningDate: "05 Mar 2022",
+//         status: "Active"
+//     },
+//     {
+//         id: 3,
+//         employeeId: "EMP003",
+//         name: "Amit Kumar",
+//         email: "amit@company.com",
+//         designation: "Accountant",
+//         department: "Finance",
+//         joiningDate: "20 Jun 2023",
+//         status: "Active"
+//     },
+//     {
+//         id: 4,
+//         employeeId: "EMP004",
+//         name: "Sneha Patel",
+//         email: "sneha@company.com",
+//         designation: "UI/UX Designer",
+//         department: "IT",
+//         joiningDate: "15 Aug 2021",
+//         status: "Inactive"
+//     },
+//     {
+//         id: 5,
+//         employeeId: "EMP005",
+//         name: "Vikash Singh",
+//         email: "vikash@company.com",
+//         designation: "Recruiter",
+//         department: "HR",
+//         joiningDate: "10 Feb 2024",
+//         status: "Active"
+//     }
+// ];
 
 const EmployeeList = () => {
 
@@ -84,9 +86,10 @@ const EmployeeList = () => {
     const [activeEmployeeCount, setActiveEmployeeCount] = useState<number>(0);
     const [inactiveEmployeeCount, setInactiveEmployeeCount] = useState<number>(0);
     const [totalEmployeeCount, setTotalEmployeeCount] = useState<number>(0);
+    const [employeeData, setEmployeeData] = useState<IEmployeeData[]>([]);
     const ChangePage = useContext(PageChangeContext);
     const ShowNotification = useContext(NotificationContext);
-    
+
     const fetchDepartments = async () => {
         try {
             const response = await fetch("https://localhost:7074/dept");
@@ -123,7 +126,7 @@ const EmployeeList = () => {
         }
     };
 
-    const fetchEmployeeData = async () => {
+    const fetchTotalEmployeeData = async () => {
         try {
             const response = await fetch("https://localhost:7074/employee");
             const data = await response.json();
@@ -136,25 +139,38 @@ const EmployeeList = () => {
         }
     };
 
-    useEffect(() =>{
+    const fetchEmployeeData = async () => {
+        try {
+            const response = await fetch("https://localhost:7074/employee/page?pageNo=1&limit=5");
+            const data = await response.json();
+            // Assuming the API returns an array of employees
+            console.log("Page wise employee data:", data);
+            setEmployeeData(data);
+        } catch (error: unknown) {
+            console.error("Error fetching Total employee data:", (error as Error).message);
+        }
+    };
+
+    useEffect(() => {
         fetchDepartments();
         fetchEmployeeDataActiveFilter();
         fetchEmployeeDataInactiveFilter();
+        fetchTotalEmployeeData();
         fetchEmployeeData();
-    },[]);
+    }, []);
 
-    const filteredEmployees = employeeData.filter((employee) => {
+    // const filteredEmployees = employeeData.filter((employee) => {
 
-        const matchesSearch =
-            employee.name.toLowerCase().includes(searchText.toLowerCase()) ||
-            employee.employeeId.toLowerCase().includes(searchText.toLowerCase()) ||
-            employee.email.toLowerCase().includes(searchText.toLowerCase());
+    //     const matchesSearch =
+    //         employee.name.toLowerCase().includes(searchText.toLowerCase()) ||
+    //         employee.employeeId.toLowerCase().includes(searchText.toLowerCase()) ||
+    //         employee.email.toLowerCase().includes(searchText.toLowerCase());
 
-        const matchesDepartment =
-            department === "All" || employee.department === department;
+    //     const matchesDepartment =
+    //         department === "All" || employee.department === department;
 
-        return matchesSearch && matchesDepartment;
-    });
+    //     return matchesSearch && matchesDepartment;
+    // });
 
     // const activeEmployees = employeeData.filter(
     //     employee => employee.status === "Active"
@@ -319,9 +335,9 @@ const EmployeeList = () => {
 
                         <tbody>
 
-                            {filteredEmployees.length > 0 ? (
+                            {employeeData.length > 0 ? (
 
-                                filteredEmployees.map((employee) => (
+                                employeeData.map((employee) => (
 
                                     <tr
                                         key={employee.id}
@@ -333,15 +349,12 @@ const EmployeeList = () => {
                                             <div className="flex items-center gap-3">
 
                                                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 font-semibold text-blue-600">
-                                                    {employee.name
-                                                        .split(" ")
-                                                        .map(word => word[0])
-                                                        .join("")}
+                                                    {employee.firstName.charAt(0).toUpperCase() + employee.lastName.charAt(0).toUpperCase()}
                                                 </div>
 
                                                 <div>
                                                     <p className="font-medium text-gray-800">
-                                                        {employee.name}
+                                                        {employee.firstName} {employee.middleName ? `${employee.middleName} ` : ''}{employee.lastName}
                                                     </p>
 
                                                     <p className="flex items-center gap-1 text-xs text-gray-500">
@@ -354,7 +367,7 @@ const EmployeeList = () => {
                                         </td>
 
                                         <td className="px-4 py-4 text-sm text-gray-600">
-                                            {employee.employeeId}
+                                            {employee.employeeCode}
                                         </td>
 
                                         <td className="px-4 py-4 text-sm text-gray-600">
@@ -374,11 +387,10 @@ const EmployeeList = () => {
 
                                         <td className="px-4 py-4">
                                             <span
-                                                className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                                                    employee.status === "Active"
+                                                className={`rounded-full px-3 py-1 text-xs font-semibold ${employee.status === "Active"
                                                         ? "bg-green-100 text-green-700"
                                                         : "bg-red-100 text-red-700"
-                                                }`}
+                                                    }`}
                                             >
                                                 {employee.status}
                                             </span>
@@ -386,7 +398,7 @@ const EmployeeList = () => {
 
                                         <td className="px-4 py-4">
                                             <button
-                                                onClick={() => alert(`Employee: ${employee.name}`)}
+                                                onClick={() => alert(`Employee: ${employee.firstName} ${employee.middleName ? `${employee.middleName} ` : ''}${employee.lastName}`)}
                                                 className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-blue-600"
                                                 title="View employee"
                                             >
@@ -418,8 +430,62 @@ const EmployeeList = () => {
                 </div>
 
                 {/* Footer */}
-                <div className="mt-4 border-t pt-4 text-sm text-gray-500">
-                    Showing {filteredEmployees.length} of {employeeData.length} employees
+                <div className="mt-4 border-t pt-4 flex flex-col sm:flex-row 
+    items-center justify-between gap-4 text-sm text-gray-500">
+
+                    <span>
+                        Showing <span className="font-medium text-gray-700">
+                            {employeeData.length}
+                        </span> of <span className="font-medium text-gray-700">
+                            {totalEmployeeCount}
+                        </span> employees
+                    </span>
+
+                    <div className="flex items-center gap-2">
+
+                        {/* Previous */}
+                        <button
+                            type="button"
+                            disabled
+                            className="px-3 py-2 border rounded-lg text-gray-400 
+            bg-gray-50 cursor-not-allowed"
+                        >
+                            ← Previous
+                        </button>
+
+                        {/* Page Numbers */}
+                        <button className="w-9 h-9 rounded-lg bg-blue-600 
+            text-white font-medium shadow-sm">
+                            1
+                        </button>
+
+                        <button className="w-9 h-9 rounded-lg border 
+            hover:bg-blue-50 hover:text-blue-600 transition">
+                            2
+                        </button>
+
+                        <button className="w-9 h-9 rounded-lg border 
+            hover:bg-blue-50 hover:text-blue-600 transition">
+                            3
+                        </button>
+
+                        <span className="px-1">...</span>
+
+                        <button className="w-9 h-9 rounded-lg border 
+            hover:bg-blue-50 hover:text-blue-600 transition">
+                            6
+                        </button>
+
+                        {/* Next */}
+                        <button
+                            type="button"
+                            className="px-3 py-2 border rounded-lg text-gray-600 
+            hover:bg-blue-50 hover:text-blue-600 transition"
+                        >
+                            Next →
+                        </button>
+
+                    </div>
                 </div>
 
             </div>

@@ -133,10 +133,28 @@ namespace HRMSApplication.Services
             return ConvertToDTOList(employees);
         }
 
-        public async Task<IEnumerable<EmployeeDTO>> GetAllPage(int pageNo, int limit)
+        public async Task<IEnumerable<GetEmployeeDTO>> GetAllPage(int pageNo, int limit)
         {
             IEnumerable<Employee> employees = await _employeeRepository.GetAllPage(pageNo, limit);
-            return ConvertToDTOList(employees);
+            List<GetEmployeeDTO> result = new List<GetEmployeeDTO>();
+            foreach (var employee in employees)
+            {
+                result.Add(new GetEmployeeDTO()
+                {
+                    Id = employee.Id,
+                    ProfilePictureUrl = employee.ProfilePictureUrl,
+                    EmployeeCode = employee.EmployeeCode,
+                    FirstName = employee.FirstName,
+                    MiddleName = employee.MiddleName,
+                    LastName = employee.LastName,
+                    Email = employee.Email,
+                    Department = employee.Department?.Name,
+                    Designation = employee.Designation?.Title,
+                    JoiningDate = employee.JoiningDate,
+                    Status = employee.Status
+                });
+            }
+            return result;
         }
 
         public async Task<IEnumerable<EmployeeDTO>> GetAllPageFilter(string column, string Operator, string value)
