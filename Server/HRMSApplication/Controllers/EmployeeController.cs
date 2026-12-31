@@ -1,6 +1,5 @@
 ﻿using HRMSApplication.Contracts;
-using HRMSApplication.Models;
-using HRMSApplication.Services;
+using HRMSApplication.DTOs;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HRMSApplication.Controllers
@@ -89,7 +88,7 @@ namespace HRMSApplication.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateEmployees(Employee employee)
+        public async Task<IActionResult> CreateEmployees(EmployeeDTO employee)
         {
             try
             {
@@ -103,7 +102,7 @@ namespace HRMSApplication.Controllers
         }
 
         [HttpPut]
-        public async Task<IActionResult> EditEmployees(Employee employee)
+        public async Task<IActionResult> EditEmployees(EmployeeDTO employee)
         {
             try
             {
@@ -117,7 +116,7 @@ namespace HRMSApplication.Controllers
         }
 
         [HttpPatch]
-        public async Task<IActionResult> RemoveEmployees(Employee employee)
+        public async Task<IActionResult> RemoveEmployees(EmployeeDTO employee)
         {
             try
             {

@@ -171,7 +171,7 @@ const EmployeeForm = () => {
                     ProfilePictureUrl: employee.profileImage,
                     FirstName: employee.firstName,
                     LastName: employee.lastName,
-                    ReportingManagerID: employee.reportingManager ? Number(employee.reportingManager): null,
+                    ReportingManagerID: employee.reportingManager ? employee.reportingManager: null,
                     JoiningDate: new Date(employee.joiningDate),
                     BasicSalary: Number(employee.basicSalary),
                     DepartmentId: Number(employee.department),
@@ -200,13 +200,16 @@ const EmployeeForm = () => {
                 body: JSON.stringify(payload)
             });
             const data = await response.json();
+            if (!response.ok) {
+                throw new Error("Employee creation failed.");
+            }
             console.log(data);
             console.log("Employee Data Submitted:", employee);
             ShowNotification({ show: true, message: "Employee form submitted successfully.", type: "success" });
             ChangePage("employeeList");
         }
-        catch{
-            ShowNotification({ show: true, message: "Error submitting employee form.", type: "error" });
+        catch (error: unknown) {
+            ShowNotification({ show: true, message: "Error submitting employee form. " + (error as Error).message, type: "error" });
         }
     };
 
@@ -623,7 +626,7 @@ const EmployeeForm = () => {
                                 {reportingManagers.length === 0 ? <option> No managers available </option> : 
                                 reportingManagers.map((manager) => (
                                     <option key={manager.employeeCode} value={manager.employeeCode}>
-                                        {manager.firstName} {manager.middleName} {manager.lastName}
+                                        ({manager.employeeCode}) {manager.firstName} {manager.middleName} {manager.lastName}
                                     </option>
                                 ))}
                             </select>

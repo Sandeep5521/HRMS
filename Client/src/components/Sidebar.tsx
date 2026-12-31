@@ -242,7 +242,7 @@ const Sidebar = ({ page }: SidebarProps) => {
             </aside>
 
             {/* Main Content */}
-            <HandleSidebarPageLoad /> {/* it is the main content of the page, which will be displayed next to the sidebar on larger screens and below the header on mobile screens. */}
+            {HandleSidebarPageLoad()} {/* it is the main content of the page, which will be displayed next to the sidebar on larger screens and below the header on mobile screens. */}
 
         </div>
     );

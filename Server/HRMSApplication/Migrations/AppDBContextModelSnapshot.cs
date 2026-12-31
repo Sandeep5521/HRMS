@@ -145,8 +145,8 @@ namespace HRMSApplication.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
-                    b.Property<int?>("ReportingManagerID")
-                        .HasColumnType("int");
+                    b.Property<string>("ReportingManagerID")
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -208,6 +208,7 @@ namespace HRMSApplication.Migrations
                     b.HasOne("HRMSApplication.Models.Employee", "ReportingManager")
                         .WithMany("Reportings")
                         .HasForeignKey("ReportingManagerID")
+                        .HasPrincipalKey("EmployeeCode")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Department");

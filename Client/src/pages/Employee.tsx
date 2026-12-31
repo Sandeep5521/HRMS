@@ -92,8 +92,8 @@ const EmployeeList = () => {
             const response = await fetch("https://localhost:7074/dept");
             const data = await response.json();
             setDepartmentList(data);
-        } catch (error) {
-            console.error("Error fetching departments:", error);
+        } catch (error: unknown) {
+            console.error("Error fetching departments:", (error as Error).message);
         }
     };
 
@@ -105,8 +105,8 @@ const EmployeeList = () => {
             console.log("Filtered employee data:", data);
             console.log("Filtered employee data length:", data.length);
             setActiveEmployeeCount(data.length);
-        } catch (error) {
-            console.error("Error fetching filtered employee data:", error);
+        } catch (error: unknown) {
+            console.error("Error fetching Active employee data:", (error as Error).message);
         }
     };
 
@@ -118,8 +118,8 @@ const EmployeeList = () => {
             console.log("Filtered employee data:", data);
             console.log("Filtered employee data length:", data.length);
             setInactiveEmployeeCount(data.length);
-        } catch (error) {
-            console.error("Error fetching filtered employee data:", error);
+        } catch (error: unknown) {
+            console.error("Error fetching Inactive employee data:", (error as Error).message);
         }
     };
 
@@ -131,8 +131,8 @@ const EmployeeList = () => {
             console.log("Filtered employee data:", data);
             console.log("Filtered employee data length:", data.length);
             setTotalEmployeeCount(data.length);
-        } catch (error) {
-            console.error("Error fetching filtered employee data:", error);
+        } catch (error: unknown) {
+            console.error("Error fetching Total employee data:", (error as Error).message);
         }
     };
 

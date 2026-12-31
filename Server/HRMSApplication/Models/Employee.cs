@@ -70,7 +70,7 @@ namespace HRMSApplication.Models
 
         public DateTime JoiningDate { get; set; }
 
-        public int? ReportingManagerID { get; set; }
+        public string? ReportingManagerID { get; set; }
 
         public Employee? ReportingManager { get; set; }
 

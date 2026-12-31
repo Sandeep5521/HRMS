@@ -1,16 +1,16 @@
-﻿using HRMSApplication.Models;
+﻿using HRMSApplication.DTOs;
 
 namespace HRMSApplication.Contracts
 {
     public interface IEmployeeService
     {
-        Task Create(Employee employee);
-        Task<Employee?> Get(int id);
+        Task Create(EmployeeDTO employee);
+        Task<EmployeeDTO?> Get(int id);
         Task<int> GetEmpCode();
-        Task<IEnumerable<Employee>> GetAll();
-        Task<IEnumerable<Employee>> GetAllPage(int pageNo,int limit);
-        Task Update(Employee employee);
-        Task Delete(Employee employee);
-        Task<IEnumerable<Employee>?> GetAllPageFilter(string column, string Operator, string value);
+        Task<IEnumerable<EmployeeDTO>> GetAll();
+        Task<IEnumerable<EmployeeDTO>> GetAllPage(int pageNo,int limit);
+        Task Update(EmployeeDTO employee);
+        Task Delete(EmployeeDTO employee);
+        Task<IEnumerable<EmployeeDTO>> GetAllPageFilter(string column, string Operator, string value);
     }
 }

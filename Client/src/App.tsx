@@ -40,7 +40,7 @@ function App() {
     if( Page === "helpCenter") return <Sidebar page="helpCenter" />; // Render HelpCenter component if Page state is "helpCenter" 
     // Default case if Page state doesn't match any known page
     console.warn('Unknown page state:', Page);
-    return <></>; // Render Home component if Page state is unknown
+    return null; // Render Home component if Page state is unknown
   }
 
   return (
@@ -55,7 +55,7 @@ function App() {
       />
       <NotificationContext.Provider value={handleNotificationChange}>
         <PageChangeContext.Provider value={handlePageChange}>
-          <PageLoad/>
+          {PageLoad()}
         </PageChangeContext.Provider>
       </NotificationContext.Provider>
     </>

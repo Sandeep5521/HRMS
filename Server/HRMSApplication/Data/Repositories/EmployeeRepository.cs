@@ -12,7 +12,7 @@ namespace HRMSApplication.Data.Repositories
             _appDBContext = appDBContext;
         }
 
-        public async Task<IEnumerable<Employee>?> GetEmployeesByFilter(Expression<Func<Employee,bool>> filter)
+        public async Task<IEnumerable<Employee>> GetEmployeesByFilter(Expression<Func<Employee,bool>> filter)
         {
             return await _appDBContext.Employees.Where(filter).ToListAsync();
         }

@@ -1,4 +1,5 @@
 ﻿using HRMSApplication.Contracts;
+using HRMSApplication.DTOs;
 using HRMSApplication.Models;
 using System.Linq.Expressions;
 using System.Reflection;
@@ -9,48 +10,148 @@ namespace HRMSApplication.Services
     {
         private readonly IEmployeeRepository _employeeRepository;
 
+        private IEnumerable<EmployeeDTO> ConvertToDTOList(IEnumerable<Employee> employees)
+        {
+            List<EmployeeDTO> employeeDTOList = new List<EmployeeDTO>();
+            foreach (Employee employee in employees)
+            {
+                EmployeeDTO employeeDTO = new EmployeeDTO()
+                {
+                    Id = employee.Id,
+                    ProfilePictureUrl = employee.ProfilePictureUrl,
+                    EmployeeCode = employee.EmployeeCode,
+                    FirstName = employee.FirstName,
+                    MiddleName = employee.MiddleName,
+                    LastName = employee.LastName,
+                    DateOfBirth = employee.DateOfBirth,
+                    Gender = employee.Gender,
+                    MaritalStatus = employee.MaritalStatus,
+                    Email = employee.Email,
+                    PhoneNumber = employee.PhoneNumber,
+                    AlternatePhone = employee.AlternatePhone,
+                    Address = employee.Address,
+                    DepartmentId = employee.DepartmentId,
+                    DesignationId = employee.DesignationId,
+                    EmploymentType = employee.EmploymentType,
+                    JoiningDate = employee.JoiningDate,
+                    ReportingManagerID = employee.ReportingManagerID,
+                    WorkLocation = employee.WorkLocation,
+                    Status = employee.Status,
+                    AnnualCTC = employee.AnnualCTC,
+                    BasicSalary = employee.BasicSalary,
+                    PaymentType = employee.PaymentType,
+                };
+                employeeDTOList.Add(employeeDTO);
+            }
+            return employeeDTOList;
+        }
+
+        private Employee ConvertToEmployee(EmployeeDTO employee)
+        {
+            return new Employee()
+            {
+                Id = employee.Id,
+                ProfilePictureUrl = employee.ProfilePictureUrl,
+                EmployeeCode = employee.EmployeeCode,
+                FirstName = employee.FirstName,
+                MiddleName = employee.MiddleName,
+                LastName = employee.LastName,
+                DateOfBirth = employee.DateOfBirth,
+                Gender = employee.Gender,
+                MaritalStatus = employee.MaritalStatus,
+                Email = employee.Email,
+                PhoneNumber = employee.PhoneNumber,
+                AlternatePhone = employee.AlternatePhone,
+                Address = employee.Address,
+                DepartmentId = employee.DepartmentId,
+                DesignationId = employee.DesignationId,
+                EmploymentType = employee.EmploymentType,
+                JoiningDate = employee.JoiningDate,
+                ReportingManagerID = employee.ReportingManagerID,
+                WorkLocation = employee.WorkLocation,
+                Status = employee.Status,
+                AnnualCTC = employee.AnnualCTC,
+                BasicSalary = employee.BasicSalary,
+                PaymentType = employee.PaymentType,
+            };
+        }
+
+        private EmployeeDTO ConvertToDTO(Employee employee)
+        {
+            return new EmployeeDTO()
+            {
+                Id = employee.Id,
+                ProfilePictureUrl = employee.ProfilePictureUrl,
+                EmployeeCode = employee.EmployeeCode,
+                FirstName = employee.FirstName,
+                MiddleName = employee.MiddleName,
+                LastName = employee.LastName,
+                DateOfBirth = employee.DateOfBirth,
+                Gender = employee.Gender,
+                MaritalStatus = employee.MaritalStatus,
+                Email = employee.Email,
+                PhoneNumber = employee.PhoneNumber,
+                AlternatePhone = employee.AlternatePhone,
+                Address = employee.Address,
+                DepartmentId = employee.DepartmentId,
+                DesignationId = employee.DesignationId,
+                EmploymentType = employee.EmploymentType,
+                JoiningDate = employee.JoiningDate,
+                ReportingManagerID = employee.ReportingManagerID,
+                WorkLocation = employee.WorkLocation,
+                Status = employee.Status,
+                AnnualCTC = employee.AnnualCTC,
+                BasicSalary = employee.BasicSalary,
+                PaymentType = employee.PaymentType,
+            };
+        }
+
         public EmployeeService(IEmployeeRepository employeeRepository)
         {
             _employeeRepository = employeeRepository;
         }
-        public async Task Create(Employee employee)
+        public async Task Create(EmployeeDTO employee)
         {
-            await _employeeRepository.Create(employee);
+            await _employeeRepository.Create(ConvertToEmployee(employee));
         }
 
-        public async Task Delete(Employee employee)
+        public async Task Delete(EmployeeDTO employee)
         {
-            await _employeeRepository.Delete(employee);
+            await _employeeRepository.Delete(ConvertToEmployee(employee));
         }
 
-        public async Task<Employee?> Get(int id)
+        public async Task<EmployeeDTO?> Get(int id)
         {
-            return await _employeeRepository.Get(id);
+            Employee? employee = await _employeeRepository.Get(id);
+            if (employee == null) return null;
+            return ConvertToDTO(employee);
         }
 
-        public async Task<IEnumerable<Employee>> GetAll()
+        public async Task<IEnumerable<EmployeeDTO>> GetAll()
         {
-            return await _employeeRepository.GetAll();
+            var employees = await _employeeRepository.GetAll();
+            return ConvertToDTOList(employees);
         }
 
-        public async Task<IEnumerable<Employee>> GetAllPage(int pageNo, int limit)
+        public async Task<IEnumerable<EmployeeDTO>> GetAllPage(int pageNo, int limit)
         {
-            return await _employeeRepository.GetAllPage(pageNo,limit);
+            IEnumerable<Employee> employees = await _employeeRepository.GetAllPage(pageNo, limit);
+            return ConvertToDTOList(employees);
         }
 
-        public async Task<IEnumerable<Employee>?> GetAllPageFilter(string column,string Operator,string value)
+        public async Task<IEnumerable<EmployeeDTO>> GetAllPageFilter(string column, string Operator, string value)
         {
             // Reflections
             PropertyInfo propertyInfo = typeof(Employee).GetProperty(column);
             Type type = propertyInfo.PropertyType;
-            object convertedValue = Convert.ChangeType(value,type);
+            object convertedValue = Convert.ChangeType(value, type);
 
             //Expression tress
-            ParameterExpression param = Expression.Parameter(typeof(Employee),"p");
+            ParameterExpression param = Expression.Parameter(typeof(Employee), "p");
             MemberExpression member = Expression.Property(param, column);
             ConstantExpression constant = Expression.Constant(convertedValue);
             BinaryExpression expression = null;
-            if(Operator == "eq")
+            if (Operator == "eq")
             {
                 expression = Expression.Equal(member, constant);
             }
@@ -75,7 +176,8 @@ namespace HRMSApplication.Services
                 expression = Expression.LessThanOrEqual(member, constant);
             }
             Expression<Func<Employee, bool>> lambda = Expression.Lambda<Func<Employee, bool>>(expression, param);
-            return await _employeeRepository.GetEmployeesByFilter(lambda);
+            var employees = await _employeeRepository.GetEmployeesByFilter(lambda);
+            return ConvertToDTOList(employees);
         }
 
         public async Task<int> GetEmpCode()
@@ -83,9 +185,9 @@ namespace HRMSApplication.Services
             return await _employeeRepository.GetCode();
         }
 
-        public async Task Update(Employee employee)
+        public async Task Update(EmployeeDTO employee)
         {
-            await _employeeRepository.Update(employee);
+            await _employeeRepository.Update(ConvertToEmployee(employee));
         }
     }
 }

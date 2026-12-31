@@ -38,7 +38,11 @@ namespace HRMSApplication.Data
                 .HasOne(e => e.ReportingManager)
                 .WithMany(e => e.Reportings)
                 .HasForeignKey(e => e.ReportingManagerID)
+                .HasPrincipalKey(e => e.EmployeeCode)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Employee>()
+                .HasAlternateKey(e => e.EmployeeCode);
 
             // AnnualCTC precision
             modelBuilder.Entity<Employee>()
