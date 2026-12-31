@@ -14,6 +14,7 @@ import type { IDepartment } from "./EmployeeForm";
 
 interface IEmployeeData {
     id: number;
+    profilePictureUrl: string;
     employeeCode: string;
     firstName: string;
     middleName: string;
@@ -87,6 +88,8 @@ const EmployeeList = () => {
     const [inactiveEmployeeCount, setInactiveEmployeeCount] = useState<number>(0);
     const [totalEmployeeCount, setTotalEmployeeCount] = useState<number>(0);
     const [employeeData, setEmployeeData] = useState<IEmployeeData[]>([]);
+    const [currentPage, setCurrentPage] = useState<number>(1);
+    const [pageNoList, setPageNoList] = useState<number[]>([]);
     const ChangePage = useContext(PageChangeContext);
     const ShowNotification = useContext(NotificationContext);
 
@@ -134,6 +137,7 @@ const EmployeeList = () => {
             console.log("Filtered employee data:", data);
             console.log("Filtered employee data length:", data.length);
             setTotalEmployeeCount(data.length);
+            setPageNoList(Array.from({ length: Math.ceil(data.length / 5) > 5 ? 5 : Math.ceil(data.length / 5) }, (_, i) => i + 1));
         } catch (error: unknown) {
             console.error("Error fetching Total employee data:", (error as Error).message);
         }
@@ -141,13 +145,13 @@ const EmployeeList = () => {
 
     const fetchEmployeeData = async () => {
         try {
-            const response = await fetch("https://localhost:7074/employee/page?pageNo=1&limit=5");
+            const response = await fetch(`https://localhost:7074/employee/page?pageNo=${currentPage}&limit=5`);
             const data = await response.json();
             // Assuming the API returns an array of employees
             console.log("Page wise employee data:", data);
             setEmployeeData(data);
         } catch (error: unknown) {
-            console.error("Error fetching Total employee data:", (error as Error).message);
+            console.error("Error fetching Page wise employee data:", (error as Error).message);
         }
     };
 
@@ -156,8 +160,11 @@ const EmployeeList = () => {
         fetchEmployeeDataActiveFilter();
         fetchEmployeeDataInactiveFilter();
         fetchTotalEmployeeData();
-        fetchEmployeeData();
     }, []);
+
+    useEffect(() => {
+        fetchEmployeeData();
+    }, [currentPage]);
 
     // const filteredEmployees = employeeData.filter((employee) => {
 
@@ -349,7 +356,15 @@ const EmployeeList = () => {
                                             <div className="flex items-center gap-3">
 
                                                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100 font-semibold text-blue-600">
-                                                    {employee.firstName.charAt(0).toUpperCase() + employee.lastName.charAt(0).toUpperCase()}
+                                                    {employee.profilePictureUrl ? (
+                                                        <img
+                                                            src={employee.profilePictureUrl}
+                                                            alt={employee.firstName +" "+ employee.lastName}
+                                                            className="h-full w-full rounded-full object-cover"
+                                                        />
+                                                    ) : (
+                                                        employee.firstName.charAt(0).toUpperCase() + employee.lastName.charAt(0).toUpperCase()
+                                                    )}
                                                 </div>
 
                                                 <div>
@@ -388,22 +403,41 @@ const EmployeeList = () => {
                                         <td className="px-4 py-4">
                                             <span
                                                 className={`rounded-full px-3 py-1 text-xs font-semibold ${employee.status === "Active"
-                                                        ? "bg-green-100 text-green-700"
-                                                        : "bg-red-100 text-red-700"
+                                                    ? "bg-green-100 text-green-700"
+                                                    : "bg-red-100 text-red-700"
                                                     }`}
                                             >
                                                 {employee.status}
                                             </span>
                                         </td>
-
                                         <td className="px-4 py-4">
-                                            <button
-                                                onClick={() => alert(`Employee: ${employee.firstName} ${employee.middleName ? `${employee.middleName} ` : ''}${employee.lastName}`)}
-                                                className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-blue-600"
-                                                title="View employee"
-                                            >
-                                                <MoreVertical size={20} />
-                                            </button>
+                                            <div className="relative inline-flex items-center justify-center
+        w-9 h-9 rounded-lg hover:bg-gray-100 transition">
+
+                                                <MoreVertical size={20} className="text-gray-500" />
+
+                                                <select
+                                                    defaultValue=""
+                                                    onChange={(e) => {
+                                                        const action = e.target.value;
+
+                                                        if (action === "edit") {
+                                                            // Edit employee
+                                                        } else if (action === "delete") {
+                                                            // Delete employee
+                                                        }
+
+                                                        e.target.value = "";
+                                                    }}
+                                                    className="absolute text-sm inset-0 w-full h-full opacity-0
+            cursor-pointer"
+                                                    title="Employee actions"
+                                                >
+                                                    <option value="" disabled>Actions</option>
+                                                    <option value="edit">Edit</option>
+                                                    <option value="delete">Delete</option>
+                                                </select>
+                                            </div>
                                         </td>
 
                                     </tr>
@@ -430,10 +464,11 @@ const EmployeeList = () => {
                 </div>
 
                 {/* Footer */}
-                <div className="mt-4 border-t pt-4 flex flex-col sm:flex-row 
+                <div className="mt-4 border-t pt-4 flex flex-col lg:flex-row
     items-center justify-between gap-4 text-sm text-gray-500">
 
-                    <span>
+                    {/* Employee Count */}
+                    <span className="text-center lg:text-left">
                         Showing <span className="font-medium text-gray-700">
                             {employeeData.length}
                         </span> of <span className="font-medium text-gray-700">
@@ -441,46 +476,70 @@ const EmployeeList = () => {
                         </span> employees
                     </span>
 
-                    <div className="flex items-center gap-2">
+                    {/* Pagination */}
+                    <div className="flex flex-wrap items-center justify-center gap-2">
 
                         {/* Previous */}
                         <button
                             type="button"
-                            disabled
-                            className="px-3 py-2 border rounded-lg text-gray-400 
-            bg-gray-50 cursor-not-allowed"
+                            disabled={currentPage === 1}
+                            className="px-2 sm:px-3 py-2 border rounded-lg
+            text-gray-600 hover:bg-blue-50 hover:text-blue-600
+            transition cursor-pointer disabled:opacity-40
+            disabled:cursor-not-allowed text-xs sm:text-sm"
+                            onClick={() => {
+                                if (currentPage === pageNoList[0] && currentPage > 1) {
+                                    setPageNoList(prev => {
+                                        const prevPage = currentPage - 1;
+                                        return [prevPage, ...prev.slice(0, prev.length - 1)];
+                                    });
+                                }
+                                setCurrentPage(prev => prev - 1);
+                            }}
                         >
                             ← Previous
                         </button>
 
-                        {/* Page Numbers */}
-                        <button className="w-9 h-9 rounded-lg bg-blue-600 
-            text-white font-medium shadow-sm">
-                            1
-                        </button>
+                        {/* Desktop Page Numbers */}
+                        <div className="hidden sm:flex items-center gap-2">
+                            {pageNoList.map((pageNo) => (
+                                <button
+                                    key={pageNo}
+                                    type="button"
+                                    className={`w-9 h-9 rounded-lg ${currentPage === pageNo
+                                        ? 'bg-blue-600 text-white'
+                                        : 'border hover:bg-blue-50 hover:text-blue-600'
+                                        } transition cursor-pointer`}
+                                    onClick={() => setCurrentPage(pageNo)}
+                                >
+                                    {pageNo}
+                                </button>
+                            ))}
+                        </div>
 
-                        <button className="w-9 h-9 rounded-lg border 
-            hover:bg-blue-50 hover:text-blue-600 transition">
-                            2
-                        </button>
-
-                        <button className="w-9 h-9 rounded-lg border 
-            hover:bg-blue-50 hover:text-blue-600 transition">
-                            3
-                        </button>
-
-                        <span className="px-1">...</span>
-
-                        <button className="w-9 h-9 rounded-lg border 
-            hover:bg-blue-50 hover:text-blue-600 transition">
-                            6
-                        </button>
+                        {/* Mobile Current Page */}
+                        <span className="sm:hidden px-3 py-2 rounded-lg
+            bg-blue-50 text-blue-600 font-medium">
+                            {currentPage} / {Math.ceil(totalEmployeeCount / 5)}
+                        </span>
 
                         {/* Next */}
                         <button
                             type="button"
-                            className="px-3 py-2 border rounded-lg text-gray-600 
-            hover:bg-blue-50 hover:text-blue-600 transition"
+                            disabled={currentPage === Math.ceil(totalEmployeeCount / 5)}
+                            className="px-2 sm:px-3 py-2 border rounded-lg
+            text-gray-600 hover:bg-blue-50 hover:text-blue-600
+            transition cursor-pointer disabled:opacity-40
+            disabled:cursor-not-allowed text-xs sm:text-sm selection:bg-transparent"
+                            onClick={() => {
+                                if (currentPage === pageNoList[pageNoList.length - 1] && currentPage < Math.ceil(totalEmployeeCount / 5)) {
+                                    setPageNoList(prev => {
+                                        const nextPage = currentPage + 1;
+                                        return [...prev.slice(1), nextPage];
+                                    });
+                                }
+                                setCurrentPage(prev => prev + 1);
+                            }}
                         >
                             Next →
                         </button>
