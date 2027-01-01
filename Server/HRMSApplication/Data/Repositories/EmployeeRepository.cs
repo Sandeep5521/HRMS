@@ -47,17 +47,49 @@ namespace HRMSApplication.Data.Repositories
             return await _appDBContext.Employees.ToListAsync();
         }
 
-        public async Task<IEnumerable<Employee>> GetAllPage(int pageNo = 1, int limit = 0)
+        public async Task<IEnumerable<Employee>> GetAllPage(int pageNo = 1, int limit = 0,string? departmentId = null)
         {
-            if (limit > 0)
+            int count = 0;
+            if (!string.IsNullOrEmpty(departmentId))
+            {
+                count = await _appDBContext.Employees.Where(x => x.DepartmentId == int.Parse(departmentId)).CountAsync();
+                if(limit == 0)
+                {
+                    limit = count;
+                }
+                if (limit < count)
+                {
+                    return await _appDBContext.Employees
+                        .Include(x => x.Department)
+                        .Include(x => x.Designation)
+                        .Where(x => x.DepartmentId == int.Parse(departmentId))
+                        .Skip(limit * (pageNo - 1)).Take(limit).ToListAsync();
+                }
+                else
+                {
+                    return await _appDBContext.Employees
+                        .Include(x => x.Department)
+                        .Include(x => x.Designation)
+                        .Where(x => x.DepartmentId == int.Parse(departmentId)).ToListAsync();
+                }
+            }
+            count = await _appDBContext.Employees.CountAsync();
+            if (limit == 0)
+            {
+                limit = count;
+            }
+            if (limit < count)
             {
                 return await _appDBContext.Employees
-                    .Include(x=>x.Department)
-                    .Include(x=>x.Designation)
-                    .Skip(limit * (pageNo - 1)).Take(limit).ToListAsync();
-            }
-            return await _appDBContext.Employees.ToListAsync();
+                .Include(x => x.Department)
+                .Include(x => x.Designation)
+                .Skip(limit * (pageNo - 1)).Take(limit).ToListAsync();
+            } 
+            return await _appDBContext.Employees
+                .Include(x => x.Department)
+                .Include(x => x.Designation).ToListAsync();
         }
+
 
         public async Task<int> GetCode()
         {

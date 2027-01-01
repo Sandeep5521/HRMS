@@ -26,59 +26,6 @@ interface IEmployeeData {
     status: "Active" | "Inactive";
 }
 
-// const employeeData: IEmployeeData[] = [
-//     {
-//         id: 1,
-//         employeeId: "EMP001",
-//         name: "Rahul Sharma",
-//         email: "rahul@company.com",
-//         designation: "Software Developer",
-//         department: "IT",
-//         joiningDate: "12 Jan 2023",
-//         status: "Active"
-//     },
-//     {
-//         id: 2,
-//         employeeId: "EMP002",
-//         name: "Priya Verma",
-//         email: "priya@company.com",
-//         designation: "HR Manager",
-//         department: "HR",
-//         joiningDate: "05 Mar 2022",
-//         status: "Active"
-//     },
-//     {
-//         id: 3,
-//         employeeId: "EMP003",
-//         name: "Amit Kumar",
-//         email: "amit@company.com",
-//         designation: "Accountant",
-//         department: "Finance",
-//         joiningDate: "20 Jun 2023",
-//         status: "Active"
-//     },
-//     {
-//         id: 4,
-//         employeeId: "EMP004",
-//         name: "Sneha Patel",
-//         email: "sneha@company.com",
-//         designation: "UI/UX Designer",
-//         department: "IT",
-//         joiningDate: "15 Aug 2021",
-//         status: "Inactive"
-//     },
-//     {
-//         id: 5,
-//         employeeId: "EMP005",
-//         name: "Vikash Singh",
-//         email: "vikash@company.com",
-//         designation: "Recruiter",
-//         department: "HR",
-//         joiningDate: "10 Feb 2024",
-//         status: "Active"
-//     }
-// ];
-
 const EmployeeList = () => {
 
     const [searchText, setSearchText] = useState("");
@@ -90,6 +37,7 @@ const EmployeeList = () => {
     const [employeeData, setEmployeeData] = useState<IEmployeeData[]>([]);
     const [currentPage, setCurrentPage] = useState<number>(1);
     const [pageNoList, setPageNoList] = useState<number[]>([]);
+    const [departmentWiseCount,setDepartmentWiseCount] =useState<number>(0);
     const ChangePage = useContext(PageChangeContext);
     const ShowNotification = useContext(NotificationContext);
 
@@ -145,13 +93,28 @@ const EmployeeList = () => {
 
     const fetchEmployeeData = async () => {
         try {
-            const response = await fetch(`https://localhost:7074/employee/page?pageNo=${currentPage}&limit=5`);
+            let count:number = 5;
+            const response = await fetch(`https://localhost:7074/employee/page?pageNo=${currentPage}&limit=${count}&deptId=${(department == "All")? '':department}`);
             const data = await response.json();
             // Assuming the API returns an array of employees
             console.log("Page wise employee data:", data);
             setEmployeeData(data);
         } catch (error: unknown) {
             console.error("Error fetching Page wise employee data:", (error as Error).message);
+        }
+    };
+
+    const fetchDepartmentWiseCount = async () => {
+        try {
+            const response = await fetch(`https://localhost:7074/employee/filter?col=DepartmentId&opr=eq&val=${department}`);
+            const data = await response.json();
+            // Assuming the API returns an array of employees
+            console.log("Filtered employee data:", data);
+            console.log("Filtered employee data length:", data.length);
+            setDepartmentWiseCount(data.length);
+            setPageNoList(Array.from({ length: Math.ceil(data.length / 5) > 5 ? 5 : Math.ceil(data.length / 5) }, (_, i) => i + 1));
+        } catch (error: unknown) {
+            console.error("Error fetching department employee data:", (error as Error).message);
         }
     };
 
@@ -163,29 +126,12 @@ const EmployeeList = () => {
     }, []);
 
     useEffect(() => {
+        if(department != "All")
+            fetchDepartmentWiseCount();
+        else
+            fetchTotalEmployeeData();
         fetchEmployeeData();
-    }, [currentPage]);
-
-    // const filteredEmployees = employeeData.filter((employee) => {
-
-    //     const matchesSearch =
-    //         employee.name.toLowerCase().includes(searchText.toLowerCase()) ||
-    //         employee.employeeId.toLowerCase().includes(searchText.toLowerCase()) ||
-    //         employee.email.toLowerCase().includes(searchText.toLowerCase());
-
-    //     const matchesDepartment =
-    //         department === "All" || employee.department === department;
-
-    //     return matchesSearch && matchesDepartment;
-    // });
-
-    // const activeEmployees = employeeData.filter(
-    //     employee => employee.status === "Active"
-    // ).length;
-
-    // const inactiveEmployees = employeeData.filter(
-    //     employee => employee.status === "Inactive"
-    // ).length;
+    }, [currentPage,department]);
 
     return (
         <div className="min-h-screen bg-gray-100 p-4 sm:p-6 lg:ml-64">
@@ -305,7 +251,10 @@ const EmployeeList = () => {
 
                     <select
                         value={department}
-                        onChange={(e) => setDepartment(e.target.value)}
+                        onChange={(e) => {
+                            setDepartment(e.target.value);
+                            setCurrentPage(1);
+                        }}
                         className="rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-blue-500 cursor-pointer"
                     >
                         <option value="All" className="cursor-pointer">
@@ -316,9 +265,6 @@ const EmployeeList = () => {
                                 {dept.name}
                             </option>
                         ))}
-                        {/* <option value="IT">IT</option>
-                        <option value="HR">HR</option>
-                        <option value="Finance">Finance</option> */}
                     </select>
 
                 </div>
@@ -425,6 +371,8 @@ const EmployeeList = () => {
                                                             // Edit employee
                                                         } else if (action === "delete") {
                                                             // Delete employee
+                                                        } else if(action === "view"){
+                                                            // View employee
                                                         }
 
                                                         e.target.value = "";
@@ -434,8 +382,9 @@ const EmployeeList = () => {
                                                     title="Employee actions"
                                                 >
                                                     <option value="" disabled>Actions</option>
+                                                    <option value="view">View</option>
                                                     <option value="edit">Edit</option>
-                                                    <option value="delete">Delete</option>
+                                                    <option value="delete" className=" text-red-600">Delete</option>
                                                 </select>
                                             </div>
                                         </td>
@@ -472,7 +421,7 @@ const EmployeeList = () => {
                         Showing <span className="font-medium text-gray-700">
                             {employeeData.length}
                         </span> of <span className="font-medium text-gray-700">
-                            {totalEmployeeCount}
+                            {((department == "All")? totalEmployeeCount:departmentWiseCount)}
                         </span> employees
                     </span>
 
@@ -520,19 +469,19 @@ const EmployeeList = () => {
                         {/* Mobile Current Page */}
                         <span className="sm:hidden px-3 py-2 rounded-lg
             bg-blue-50 text-blue-600 font-medium">
-                            {currentPage} / {Math.ceil(totalEmployeeCount / 5)}
+                            {currentPage} / {Math.ceil(((department == "All")? totalEmployeeCount:departmentWiseCount) / 5)}
                         </span>
 
                         {/* Next */}
                         <button
                             type="button"
-                            disabled={currentPage === Math.ceil(totalEmployeeCount / 5)}
+                            disabled={currentPage === Math.ceil(((department == "All")? totalEmployeeCount:departmentWiseCount) / 5)}
                             className="px-2 sm:px-3 py-2 border rounded-lg
             text-gray-600 hover:bg-blue-50 hover:text-blue-600
             transition cursor-pointer disabled:opacity-40
             disabled:cursor-not-allowed text-xs sm:text-sm selection:bg-transparent"
                             onClick={() => {
-                                if (currentPage === pageNoList[pageNoList.length - 1] && currentPage < Math.ceil(totalEmployeeCount / 5)) {
+                                if (currentPage === pageNoList[pageNoList.length - 1] && currentPage < Math.ceil(((department == "All")? totalEmployeeCount:departmentWiseCount) / 5)) {
                                     setPageNoList(prev => {
                                         const nextPage = currentPage + 1;
                                         return [...prev.slice(1), nextPage];

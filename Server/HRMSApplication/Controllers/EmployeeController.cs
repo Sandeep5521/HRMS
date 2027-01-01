@@ -45,11 +45,11 @@ namespace HRMSApplication.Controllers
 
         [HttpGet]
         [Route("page")]
-        public async Task<IActionResult> GetEmployeesPageLimit(int pageNo, int limit)
+        public async Task<IActionResult> GetEmployeesPageLimit(int pageNo, int limit,string? deptId)
         {
             try
             {
-                return Ok(await employeeService.GetAllPage(pageNo, limit));
+                return Ok(await employeeService.GetAllPage(pageNo, limit, deptId));
             }
             catch (Exception ex)
             {

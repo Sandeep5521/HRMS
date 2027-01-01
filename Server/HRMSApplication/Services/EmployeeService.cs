@@ -133,9 +133,9 @@ namespace HRMSApplication.Services
             return ConvertToDTOList(employees);
         }
 
-        public async Task<IEnumerable<GetEmployeeDTO>> GetAllPage(int pageNo, int limit)
+        public async Task<IEnumerable<GetEmployeeDTO>> GetAllPage(int pageNo, int limit,string? deptId)
         {
-            IEnumerable<Employee> employees = await _employeeRepository.GetAllPage(pageNo, limit);
+            IEnumerable<Employee> employees = await _employeeRepository.GetAllPage(pageNo, limit,deptId);
             List<GetEmployeeDTO> result = new List<GetEmployeeDTO>();
             foreach (var employee in employees)
             {
@@ -159,6 +159,22 @@ namespace HRMSApplication.Services
 
         public async Task<IEnumerable<EmployeeDTO>> GetAllPageFilter(string column, string Operator, string value)
         {
+            //if (column == "Department")
+            //{
+            //    PropertyInfo propertyInfoD = typeof(Department).GetProperty(nameof(Department.Name));
+            //    Type typeD = propertyInfoD.PropertyType;
+            //    object convertedValueD = Convert.ChangeType(value, typeD);
+
+            //    ParameterExpression paramD = Expression.Parameter(typeof(Employee), "p");
+            //    MemberExpression memberD = Expression.Property(paramD, column);
+            //    MemberExpression memberExpression = Expression.Property(memberD, nameof(Employee.Department.Name));
+            //    ConstantExpression constantD = Expression.Constant(convertedValueD);
+            //    BinaryExpression expressionD = Expression.Equal(memberExpression, constantD);
+            //    Expression<Func<Employee, bool>> exp = Expression.Lambda<Func<Employee, bool>>(expressionD, paramD);
+            //    var employeesD = await _employeeRepository.GetEmployeesByFilter(exp);
+            //    return ConvertToDTOList(employeesD);
+            //}
+
             // Reflections
             PropertyInfo propertyInfo = typeof(Employee).GetProperty(column);
             Type type = propertyInfo.PropertyType;
